@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)" />
+<meta name="description" content="수나밥상 비법노트 — 유튜브·인스타그램에서 모은 레시피 20개를 재료 체크하며 요리하는 레시피 노트" />
+<meta property="og:title" content="수나밥상 비법노트" />
+<meta property="og:description" content="유튜브·인스타그램에서 모은 레시피 20개 — 재료 체크하며 요리하는 레시피 노트" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="수나밥상" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<title>수나밥상 비법노트</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --red: #C92A2A;
+    --green: #2B8A3E;
+    --amber: #B45309;
+    --fav: #E03131;
+    --shadow: 0 8px 28px rgb(0 0 0 / .14);
+    --cat-한식: #C2410C;
+    --cat-반찬·국: #2F9E44;
+    --cat-면·밥: #D97706;
+    --cat-간식·빵: #C2255C;
+    --cat-양식·일식: #1971C2;
+    --cat-기타: #868E96;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #FF8787;
+      --green: #69DB7C;
+      --amber: #FFC078;
+      --fav: #FF6B6B;
+      --shadow: 0 8px 28px rgb(0 0 0 / .5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html.sheet-open, html.sheet-open body { overflow: hidden; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: 'Pretendard Variable', Pretendard, system-ui, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  .glyph { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
+  }
+
+  /* header (Instagram Saved style) */
+  .head { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .brand-pic { width: 30px; height: 30px; flex: none; border-radius: 9px; }
+  .brand-text { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .count { margin: 0; font-size: 13px; color: var(--quiet); white-space: nowrap; }
+  .head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .circle-btn {
+    width: 44px; height: 44px; border: none; border-radius: 999px;
+    background: var(--card); color: var(--text); display: grid; place-items: center;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .circle-btn:active { transform: scale(.94); }
+  .circle-btn.on { background: var(--key); color: var(--on-key); }
+  .circle-btn .glyph { width: 20px; height: 20px; }
+
+  /* search */
+  .search-wrap { position: relative; margin-top: 10px; }
+  .search-ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--quiet); pointer-events: none; }
+  #searchInput {
+    width: 100%; height: 46px; padding: 0 50px 0 42px; border: none; border-radius: 12px;
+    background: var(--card); color: var(--text); font-size: 15px; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  #searchInput::placeholder { color: var(--faint); }
+  #searchInput:focus { box-shadow: 0 0 0 2px var(--key); }
+  #searchInput::-webkit-search-cancel-button { display: none; }
+  .search-clear {
+    position: absolute; right: 2px; top: 1px; width: 44px; height: 44px; border: none; border-radius: 999px;
+    background: transparent; color: var(--quiet); display: grid; place-items: center;
+  }
+  .search-clear:active { transform: scale(.94); }
+
+  /* category pills */
+  .pills {
+    display: flex; gap: 7px; overflow-x: auto; min-width: 0;
+    margin: 10px -16px 0; padding: 2px 16px 4px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: none; height: 38px; padding: 0 14px; border: none; border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .pill:active { transform: scale(.96); }
+  .pill .p-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .pill.on { background: var(--key); color: var(--on-key); }
+  .pill.on .p-dot { background: var(--on-key) !important; }
+
+  /* 3-column edge-to-edge photo grid */
+  .grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px; margin: 10px -16px 0;
+  }
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 12px 0 0; }
+  }
+  @media (min-width: 980px) {
+    .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 14px 0 0; }
+  }
+
+  .card {
+    position: relative; aspect-ratio: 3 / 4; background: var(--fill);
+    overflow: hidden; cursor: pointer; outline: none;
+    transition: opacity 120ms ease-out;
+  }
+  .card:active { opacity: .82; }
+  .card:focus-visible { box-shadow: inset 0 0 0 2px var(--key); }
+  .thumb { position: absolute; inset: 0; background: var(--fill); overflow: hidden; }
+  .thumb.ig-bg { background: linear-gradient(135deg, #FDE8EF 0%, #F7E1F9 52%, #FFEAD8 100%); }
+  @media (prefers-color-scheme: dark) {
+    .thumb.ig-bg { background: linear-gradient(135deg, #3A2029 0%, #31203B 52%, #3D281E 100%); }
+  }
+  .thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .ph, .hero .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); }
+  .thumb .ph .glyph { width: 26px; height: 26px; }
+  .tile-ig {
+    position: absolute; top: 7px; right: 7px; z-index: 2;
+    padding: 2px 6px; border-radius: 999px;
+    background: rgb(17 18 20 / .58); color: #FFFFFF;
+    font-size: 9px; font-weight: 800; letter-spacing: .04em; line-height: 1.4;
+    pointer-events: none;
+  }
+  .tile-play {
+    position: absolute; top: 7px; right: 7px; z-index: 2;
+    width: 22px; height: 22px; border-radius: 999px;
+    background: rgb(17 18 20 / .48); color: #FFFFFF;
+    display: grid; place-items: center; pointer-events: none;
+  }
+  .tile-play .glyph { width: 12px; height: 12px; fill: currentColor; stroke: none; margin-left: 1px; }
+  .tile-fav {
+    position: absolute; top: 7px; left: 7px; z-index: 2;
+    width: 20px; height: 20px; border-radius: 999px;
+    background: rgb(17 18 20 / .48); color: var(--fav);
+    display: grid; place-items: center; pointer-events: none;
+  }
+  .tile-fav .glyph { width: 11px; height: 11px; fill: currentColor; }
+  .tile-scrim {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding: 18px 6px 6px;
+    background: linear-gradient(to top, rgb(0 0 0 / .72), rgb(0 0 0 / 0));
+    pointer-events: none;
+  }
+  .tile-title {
+    margin: 0; font-size: 11px; line-height: 1.25; font-weight: 600; color: #FFFFFF;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* empty state */
+  .empty { text-align: center; padding: 48px 16px 24px; color: var(--quiet); }
+  .empty .empty-mark { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: var(--fill); margin: 0 auto 12px; color: var(--quiet); }
+  .empty .empty-mark .glyph { width: 28px; height: 28px; }
+  .empty h2 { margin: 0; font-size: 17px; color: var(--text); font-weight: 700; }
+  .empty p { margin: 6px 0 0; font-size: 14px; line-height: 1.55; }
+
+  /* overlays & sheets */
+  .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .45); opacity: 0; transition: opacity 180ms ease-out; }
+  .overlay.open .scrim { opacity: 1; }
+  .sheet {
+    position: relative; width: 100%; max-width: 640px; max-height: 92dvh; background: var(--card);
+    border-radius: 20px 20px 0 0; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateY(24px); opacity: 0; transition: transform 200ms ease-out, opacity 160ms ease-out;
+  }
+  .overlay.open .sheet { transform: translateY(0); opacity: 1; }
+  @media (min-width: 720px) {
+    .overlay { align-items: center; padding: 24px; }
+    .sheet { border-radius: 20px; max-height: 88dvh; }
+  }
+  .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .sheet-close {
+    position: absolute; top: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; border: none; border-radius: 999px;
+    background: rgb(17 18 20 / .45); color: #FFFFFF; display: grid; place-items: center;
+  }
+  .sheet-close:active { transform: scale(.94); }
+
+  /* detail */
+  .hero { position: relative; aspect-ratio: 16 / 9; background: var(--fill); overflow: hidden; }
+  .hero img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero .ph .glyph { width: 34px; height: 34px; }
+  .d-head { padding: 14px 18px 0; }
+  .d-cat { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+  #dTitle { margin: 6px 0 0; font-size: 21px; line-height: 1.32; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+  .d-channel { margin: 4px 0 0; font-size: 14px; color: var(--quiet); }
+  .d-meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .d-meta .m {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+    background: var(--fill); font-size: 13px; color: var(--quiet); white-space: nowrap;
+  }
+  .d-meta .m .glyph { width: 14px; height: 14px; }
+  .yt-btn {
+    margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 52px; padding: 0 16px; border-radius: 12px;
+    background: var(--key); color: var(--on-key); font-size: 16px; font-weight: 700; text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .yt-btn:active { transform: scale(.98); }
+  .yt-btn .glyph { width: 20px; height: 20px; }
+  .yt-btn.ig { background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%); color: #FFFFFF; }
+  .yt-note { margin: 6px 0 0; font-size: 12px; color: var(--quiet); text-align: center; line-height: 1.45; }
+
+  .block { padding: 18px 18px 0; }
+  .block-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-height: 24px; }
+  .block-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .block-head .sub { font-size: 13px; color: var(--quiet); font-weight: 500; }
+  .text-btn {
+    margin-left: auto; min-height: 44px; padding: 0 6px; border: none; background: transparent;
+    color: var(--quiet); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .ing-list { display: flex; flex-direction: column; gap: 6px; }
+  .ing {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 12px;
+    border: none; border-radius: 12px; background: var(--fill); text-align: left;
+    font-size: 15px; line-height: 1.4; color: var(--text);
+    transition: transform 120ms ease-out;
+  }
+  .ing:active { transform: scale(.985); }
+  .chk {
+    flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--quiet);
+    display: grid; place-items: center; color: transparent; background: transparent;
+    transition: background 120ms ease-out, border-color 120ms ease-out;
+  }
+  .chk .glyph { width: 15px; height: 15px; }
+  .ing.on .chk { background: var(--key); border-color: var(--key); color: var(--on-key); }
+  .ing.on .ing-text { text-decoration: line-through; color: var(--quiet); }
+  .ing-text { min-width: 0; }
+  .step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-n { flex: none; min-width: 24px; font-size: 18px; font-weight: 800; line-height: 1.5; }
+  .step-t { font-size: 17px; line-height: 1.6; font-weight: 500; padding-top: 1px; }
+  .memo { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
+  .empty-line { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; line-height: 1.55; color: var(--quiet); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { padding: 4px 10px; border-radius: 999px; background: var(--fill); font-size: 12px; color: var(--quiet); }
+  .detail-end { height: 20px; }
+  .fav-btn {
+    position: absolute; top: 10px; left: 10px; z-index: 3; width: 44px; height: 44px; border: none; border-radius: 999px;
+    background: rgb(17 18 20 / .5); color: #FFFFFF; display: grid; place-items: center;
+    transition: transform 120ms ease-out;
+  }
+  .fav-btn:active { transform: scale(.92); }
+  .fav-btn.on { color: var(--fav); }
+  .fav-btn.on .glyph { fill: currentColor; }
+  .fav-btn.pop .glyph { animation: pop 220ms ease-out; }
+  @keyframes pop { 50% { transform: scale(1.3); } }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 100;
+    max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px;
+    background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center;
+    opacity: 0; transform: translate(-50%, 8px); pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  @media print {
+    body { background: #FFFFFF; }
+  }
+</style>
+</head>
+<body>
+
+<!-- one-color line icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L21 21"/></g></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="glyph-play" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="glyph-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 20.5s-7.5-4.7-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.9c0 5.5-7.5 10.2-7.5 10.2z"/></symbol>
+  <symbol id="glyph-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></g></symbol>
+  <symbol id="glyph-utensils" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-1.5 1.5-2 3.5-2 6 0 2 1 3 2 3s2-1 2-3c0-2.5-.5-4.5-2-6z"/><path d="M17 12v9"/></g></symbol>
+  <symbol id="glyph-servings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 20h8"/><path d="M12 8c0-1.5 1-2 1-3.5"/></g></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></g></symbol>
+  <symbol id="glyph-pot" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#111214"/><g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h18v4a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-4z"/><path d="M5 15h22"/><path d="M12 11c0-2 1.5-2.5 1.5-4.5"/><path d="M18 11c0-2 1.5-2.5 1.5-4.5"/></g></symbol>
+</defs></svg>
+
+<div class="app">
+  <header class="head">
+    <div class="brand">
+      <svg class="brand-pic" viewBox="0 0 32 32" aria-hidden="true"><use href="#glyph-pot"></use></svg>
+      <div class="brand-text">
+        <h1>수나밥상 비법노트</h1>
+        <p class="count" id="countLabel"></p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button class="circle-btn" id="searchToggle" type="button" aria-label="검색 열기" aria-expanded="false">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="search-wrap" id="searchWrap" hidden>
+    <svg class="glyph search-ic" aria-hidden="true"><use href="#glyph-search"></use></svg>
+    <input id="searchInput" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="제목·재료·조리법 검색" aria-label="레시피 검색">
+    <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기" hidden>
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+    </button>
+  </div>
+
+  <nav class="pills" id="pills" aria-label="카테고리"></nav>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <section class="empty" id="emptyState" hidden>
+    <div class="empty-mark"><svg class="glyph" aria-hidden="true"><use href="#glyph-utensils"></use></svg></div>
+    <h2 id="emptyTitle">레시피가 없어요</h2>
+    <p id="emptyText">다른 검색어나 카테고리로 찾아보세요.</p>
+  </section>
+</div>
+
+<!-- 상세 시트 -->
+<div class="overlay" id="detailOverlay" hidden>
+  <div class="scrim" data-close="detail"></div>
+  <section class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button class="sheet-close" id="detailClose" type="button" aria-label="닫기">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+    </button>
+    <div class="sheet-scroll" id="detailScroll">
+      <div class="hero" id="dHero"></div>
+      <div class="d-head">
+        <div class="d-cat" id="dCat"></div>
+        <h2 id="dTitle"></h2>
+        <p class="d-channel" id="dChannel"></p>
+        <div class="d-meta" id="dMeta"></div>
+        <a class="yt-btn" id="dLink" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg><span id="dLinkLabel">영상 보기</span>
+        </a>
+        <p class="yt-note" id="dLinkNote"></p>
+      </div>
+      <section class="block">
+        <div class="block-head">
+          <h3>재료</h3>
+          <span class="sub" id="dIngCount"></span>
+          <button class="text-btn" id="dClearChk" type="button" hidden>체크 모두 해제</button>
+        </div>
+        <div class="ing-list" id="dIngs"></div>
+      </section>
+      <section class="block">
+        <div class="block-head">
+          <h3>만드는 법</h3>
+          <span class="sub" id="dStepCount"></span>
+        </div>
+        <ol class="step-list" id="dSteps"></ol>
+      </section>
+      <section class="block">
+        <div class="block-head"><h3>메모 · 팁</h3></div>
+        <p class="memo" id="dMemo"></p>
+        <div class="tags" id="dTags"></div>
+      </section>
+      <div class="detail-end"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULT_CATS = ['한식', '반찬·국', '면·밥', '간식·빵', '양식·일식', '기타'];
+  var CAT_COLORS = { '한식': 'var(--cat-한식)', '반찬·국': 'var(--cat-반찬·국)', '면·밥': 'var(--cat-면·밥)', '간식·빵': 'var(--cat-간식·빵)', '양식·일식': 'var(--cat-양식·일식)', '기타': 'var(--cat-기타)' };
+  var FAV_KEY = 'suna_bapnote_fav_v1';
+  var CHK_KEY = 'suna_bapnote_chk_v1';
+
+  var state = { recipes: [], categories: DEFAULT_CATS.slice() };
+  var ui = { query: '', filter: '전체' };
+  var detailId = null;
+  var toastTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function svgGlyph(name) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'glyph');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#glyph-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- per-device storage (favorites / ingredient checks) ---------- */
+  function readStore(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function writeStore(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+  var favStore = readStore(FAV_KEY);
+  var chkStore = readStore(CHK_KEY);
+
+  function isFav(id) { return !!favStore[String(id)]; }
+  function setFav(id, on) {
+    if (on) favStore[String(id)] = 1; else delete favStore[String(id)];
+    writeStore(FAV_KEY, favStore);
+  }
+  function chkKey(id, idx) { return String(id) + '_' + idx; }
+  function isChecked(id, idx) { return !!chkStore[chkKey(id, idx)]; }
+  function setChecked(id, idx, on) {
+    var k = chkKey(id, idx);
+    if (on) chkStore[k] = 1; else delete chkStore[k];
+    writeStore(CHK_KEY, chkStore);
+  }
+
+  function normalizeRecipe(r) {
+    r = r || {};
+    var vid = r.video_id || '';
+    var isIg = vid.indexOf('ig_') === 0 || (r.url && r.url.indexOf('instagram.com') !== -1);
+    var url = r.url || '';
+    if (!url && vid) url = isIg ? ('https://www.instagram.com/reel/' + vid.slice(3) + '/') : ('https://www.youtube.com/watch?v=' + vid);
+    return {
+      id: r.id,
+      video_id: vid,
+      url: url,
+      title: r.title || '제목 없음',
+      channel: r.channel || '',
+      category: r.category || '기타',
+      cook_minutes: (r.cook_minutes === null || r.cook_minutes === undefined || r.cook_minutes === '') ? null : Number(r.cook_minutes),
+      servings: r.servings || '',
+      ingredients: Array.isArray(r.ingredients) ? r.ingredients.slice() : [],
+      steps: Array.isArray(r.steps) ? r.steps.slice() : [],
+      tags: Array.isArray(r.tags) ? r.tags.slice() : [],
+      memo: r.memo || '',
+      thumbnail_url: r.thumbnail_url || (vid ? 'thumbs/' + vid + '.jpg' : '')
+    };
+  }
+
+  function applyData(d) {
+    d = d || {};
+    var list = Array.isArray(d.recipes) ? d.recipes.map(normalizeRecipe) : [];
+    var cats = (Array.isArray(d.categories) && d.categories.length) ? d.categories.slice() : DEFAULT_CATS.slice();
+    DEFAULT_CATS.forEach(function (c) { if (cats.indexOf(c) === -1) cats.push(c); });
+    state = { recipes: list, categories: cats };
+  }
+
+  function findRecipe(id) {
+    for (var i = 0; i < state.recipes.length; i++) if (String(state.recipes[i].id) === String(id)) return state.recipes[i];
+    return null;
+  }
+
+  function haystack(r) {
+    return [r.title, r.channel, r.category, r.ingredients.join(' '), r.steps.join(' '), r.tags.join(' '), r.memo].join(' ').toLowerCase();
+  }
+
+  function visibleRecipes() {
+    var q = ui.query.trim().toLowerCase();
+    var tokens = q ? q.split(/\s+/) : [];
+    return state.recipes.filter(function (r) {
+      if (ui.filter === '즐겨찾기') { if (!isFav(r.id)) return false; }
+      else if (ui.filter !== '전체') { if (r.category !== ui.filter) return false; }
+      if (tokens.length) {
+        var h = haystack(r);
+        for (var i = 0; i < tokens.length; i++) if (h.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ---------- toast ---------- */
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------- overlays ---------- */
+  function openOverlay(node) {
+    node.hidden = false;
+    void node.offsetHeight;
+    node.classList.add('open');
+    syncLock();
+  }
+  function closeOverlay(node) {
+    node.classList.remove('open');
+    syncLock();
+    setTimeout(function () { if (!node.classList.contains('open')) node.hidden = true; }, 220);
+  }
+  function syncLock() {
+    var any = document.querySelector('.overlay.open');
+    document.documentElement.classList.toggle('sheet-open', !!any);
+  }
+
+  /* ---------- rendering ---------- */
+  function renderPills() {
+    var wrap = $('pills');
+    wrap.textContent = '';
+    var items = ['전체', '즐겨찾기'].concat(state.categories);
+    items.forEach(function (name) {
+      var b = el('button', 'pill' + (ui.filter === name ? ' on' : ''), null);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', ui.filter === name ? 'true' : 'false');
+      if (name !== '전체' && name !== '즐겨찾기') {
+        var dot = el('span', 'p-dot');
+        dot.style.background = CAT_COLORS[name] || 'var(--cat-기타)';
+        b.appendChild(dot);
+      }
+      b.appendChild(document.createTextNode(name));
+      b.addEventListener('click', function () {
+        ui.filter = name;
+        render();
+        if (wrap.scrollTo && b.scrollIntoView) {
+          try { b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
+        }
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function isInstagramRecipe(r) {
+    if (!r) return false;
+    return (r.video_id && r.video_id.indexOf('ig_') === 0) || (r.url && r.url.indexOf('instagram.com') !== -1);
+  }
+
+  function thumbSrc(r) {
+    if (r.thumbnail_url) return r.thumbnail_url;
+    return r.video_id ? ('thumbs/' + r.video_id + '.jpg') : '';
+  }
+
+  function makeThumb(r) {
+    var box = el('div', 'thumb');
+    var isIg = isInstagramRecipe(r);
+    if (isIg) box.classList.add('ig-bg');
+    var ph = el('div', 'ph');
+    ph.appendChild(svgGlyph(isIg ? 'link' : 'utensils'));
+    box.appendChild(ph);
+    var src = thumbSrc(r);
+    if (src) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.src = src;
+      img.addEventListener('error', function () { img.remove(); });
+      box.appendChild(img);
+    }
+    return box;
+  }
+
+  function metaItem(glyphName, text) {
+    var s = el('span', 'm');
+    if (glyphName) s.appendChild(svgGlyph(glyphName));
+    s.appendChild(document.createTextNode(text));
+    return s;
+  }
+
+  function buildCard(r) {
+    var card = el('article', 'card');
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', r.title + ' 레시피 열기');
+    card.dataset.id = r.id;
+
+    card.appendChild(makeThumb(r));
+
+    if (isFav(r.id)) {
+      var favBadge = el('span', 'tile-fav');
+      favBadge.appendChild(svgGlyph('heart'));
+      card.appendChild(favBadge);
+    }
+
+    if (isInstagramRecipe(r)) {
+      card.appendChild(el('span', 'tile-ig', 'IG'));
+    } else if (r.video_id) {
+      var playBadge = el('span', 'tile-play');
+      playBadge.appendChild(svgGlyph('play'));
+      card.appendChild(playBadge);
+    }
+
+    var scrim = el('div', 'tile-scrim');
+    scrim.appendChild(el('p', 'tile-title', r.title));
+    card.appendChild(scrim);
+
+    card.addEventListener('click', function () { openDetail(r.id); });
+    card.addEventListener('keydown', function (ev) {
+      if (ev.target !== card) return;
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDetail(r.id); }
+    });
+    return card;
+  }
+
+  function render() {
+    var total = state.recipes.length;
+    var list = visibleRecipes();
+    var filtering = ui.query.trim() !== '' || ui.filter !== '전체';
+    $('countLabel').textContent = filtering ? ('전체 ' + total + '개 중 ' + list.length + '개') : ('레시피 ' + total + '개');
+    $('searchClear').hidden = ui.query === '';
+
+    renderPills();
+
+    var grid = $('grid');
+    grid.textContent = '';
+    list.forEach(function (r) { grid.appendChild(buildCard(r)); });
+
+    var empty = $('emptyState');
+    if (list.length === 0) {
+      empty.hidden = false;
+      if (total === 0) {
+        $('emptyTitle').textContent = '레시피가 없어요';
+        $('emptyText').textContent = 'data.js에 레시피를 넣으면 여기에 보여요.';
+      } else if (ui.query.trim() && ui.filter === '즐겨찾기') {
+        $('emptyTitle').textContent = '찾는 레시피가 없어요';
+        $('emptyText').textContent = '즐겨찾기한 레시피 중에는 없어요. 다른 검색어를 넣거나 카테고리를 바꿔 보세요.';
+      } else if (ui.query.trim()) {
+        $('emptyTitle').textContent = '찾는 레시피가 없어요';
+        $('emptyText').textContent = '다른 검색어를 넣거나 카테고리를 바꿔 보세요.';
+      } else if (ui.filter === '즐겨찾기') {
+        $('emptyTitle').textContent = '즐겨찾기한 레시피가 없어요';
+        $('emptyText').textContent = '레시피를 열고 하트를 누르면 여기에 모아 볼 수 있어요.';
+      } else {
+        $('emptyTitle').textContent = '이 카테고리에 레시피가 없어요';
+        $('emptyText').textContent = '다른 카테고리를 골라 보세요.';
+      }
+    } else {
+      empty.hidden = true;
+    }
+  }
+
+  /* ---------- favorite ---------- */
+  function toggleFavorite(id, btn) {
+    var r = findRecipe(id);
+    if (!r) return;
+    var next = !isFav(id);
+    setFav(id, next);
+    if (btn) btn.classList.add('pop');
+    toast(next ? '즐겨찾기에 담았어요' : '즐겨찾기에서 뺐어요');
+    render();
+    if (detailId && String(detailId) === String(id)) {
+      var f = $('detailSheet').querySelector('.fav-btn');
+      if (f) {
+        f.classList.toggle('on', next);
+        f.setAttribute('aria-pressed', next ? 'true' : 'false');
+        f.setAttribute('aria-label', next ? '즐겨찾기 해제' : '즐겨찾기');
+      }
+    }
+  }
+
+  /* ---------- detail ---------- */
+  function openDetail(id, fromHistory) {
+    var r = findRecipe(id);
+    if (!r) return;
+    detailId = r.id;
+    fillDetail(r);
+    $('detailScroll').scrollTop = 0;
+    openOverlay($('detailOverlay'));
+    if (!fromHistory) {
+      try { history.pushState({ r: String(r.id) }, '', '#r=' + encodeURIComponent(r.id)); } catch (e) {}
+    }
+  }
+
+  function fillDetail(r) {
+    // hero
+    var hero = $('dHero');
+    hero.textContent = '';
+    var ph = el('div', 'ph');
+    ph.appendChild(svgGlyph('utensils'));
+    hero.appendChild(ph);
+    var src = thumbSrc(r);
+    if (src) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = src;
+      img.addEventListener('error', function () { img.remove(); });
+      hero.appendChild(img);
+    }
+    var fav = isFav(r.id);
+    var dfav = el('button', 'fav-btn' + (fav ? ' on' : ''));
+    dfav.type = 'button';
+    dfav.setAttribute('aria-label', fav ? '즐겨찾기 해제' : '즐겨찾기');
+    dfav.setAttribute('aria-pressed', fav ? 'true' : 'false');
+    dfav.appendChild(svgGlyph('heart'));
+    dfav.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      toggleFavorite(r.id, dfav);
+    });
+    hero.appendChild(dfav);
+
+    // category
+    var cat = $('dCat');
+    cat.textContent = '';
+    var dot = el('span', 'cat-dot');
+    dot.style.background = CAT_COLORS[r.category] || 'var(--cat-기타)';
+    cat.appendChild(dot);
+    cat.appendChild(document.createTextNode(r.category));
+
+    $('dTitle').textContent = r.title;
+    var ch = $('dChannel');
+    ch.textContent = r.channel ? ('채널 · ' + r.channel) : '';
+    ch.hidden = !r.channel;
+
+    // meta chips
+    var meta = $('dMeta');
+    meta.textContent = '';
+    if (r.cook_minutes) meta.appendChild(metaItem('clock', r.cook_minutes + '분'));
+    if (r.servings) meta.appendChild(metaItem('servings', r.servings));
+    meta.hidden = meta.childNodes.length === 0;
+
+    // direct link to the original video
+    var link = $('dLink');
+    var isIg = isInstagramRecipe(r);
+    if (r.url) {
+      link.href = r.url;
+      link.className = 'yt-btn' + (isIg ? ' ig' : '');
+      $('dLinkLabel').textContent = isIg ? 'Instagram에서 영상 보기' : 'YouTube에서 영상 보기';
+      link.hidden = false;
+      $('dLinkNote').textContent = isIg ? '인스타그램 앱이나 웹에서 새 창으로 열려요' : '유튜브 앱이나 웹에서 새 창으로 열려요';
+    } else {
+      link.hidden = true;
+      $('dLinkNote').textContent = '연결된 영상 링크가 없어요';
+    }
+
+    // ingredients
+    var ingWrap = $('dIngs');
+    ingWrap.textContent = '';
+    $('dClearChk').hidden = r.ingredients.length === 0;
+    $('dIngCount').textContent = r.ingredients.length ? (r.ingredients.length + '개') : '';
+    if (r.ingredients.length === 0) {
+      ingWrap.appendChild(el('p', 'empty-line', '이 레시피에는 정리된 재료가 없어요. 원본 영상을 확인해 주세요.'));
+    } else {
+      r.ingredients.forEach(function (text, idx) {
+        var on0 = isChecked(r.id, idx);
+        var b = el('button', 'ing' + (on0 ? ' on' : ''));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', on0 ? 'true' : 'false');
+        var box = el('span', 'chk');
+        box.appendChild(svgGlyph('check'));
+        b.appendChild(box);
+        b.appendChild(el('span', 'ing-text', text));
+        b.addEventListener('click', function () {
+          var on = !b.classList.contains('on');
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          setChecked(r.id, idx, on);
+        });
+        ingWrap.appendChild(b);
+      });
+    }
+
+    // steps
+    var stepWrap = $('dSteps');
+    stepWrap.textContent = '';
+    $('dStepCount').textContent = r.steps.length ? (r.steps.length + '단계') : '';
+    if (r.steps.length === 0) {
+      var li0 = el('li', 'step');
+      li0.appendChild(el('p', 'empty-line', '이 레시피에는 정리된 조리법이 없어요. 아래 버튼으로 원본 영상을 확인해 주세요.'));
+      stepWrap.appendChild(li0);
+    } else {
+      r.steps.forEach(function (text, idx) {
+        var li = el('li', 'step');
+        li.appendChild(el('span', 'step-n', String(idx + 1)));
+        li.appendChild(el('span', 'step-t', text));
+        stepWrap.appendChild(li);
+      });
+    }
+
+    // memo
+    var memo = $('dMemo');
+    if (r.memo) { memo.textContent = r.memo; memo.style.color = ''; }
+    else { memo.textContent = '메모가 없어요.'; memo.style.color = 'var(--quiet)'; }
+
+    // tags
+    var tags = $('dTags');
+    tags.textContent = '';
+    r.tags.forEach(function (t) { tags.appendChild(el('span', 'tag', '#' + t)); });
+    tags.hidden = r.tags.length === 0;
+  }
+
+  function closeDetail(fromHistory) {
+    detailId = null;
+    closeOverlay($('detailOverlay'));
+    if (!fromHistory && location.hash) {
+      try { history.back(); } catch (e) {}
+    }
+  }
+
+  function syncFromLocation() {
+    var m = String(location.hash || '').match(/^#r=(.+)$/);
+    if (m) {
+      var id = decodeURIComponent(m[1]);
+      if (findRecipe(id)) { openDetail(id, true); return; }
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    if (detailId !== null) closeDetail(true);
+  }
+
+  /* ---------- bind ---------- */
+  function bind() {
+    var input = $('searchInput');
+    var timer = null;
+    input.addEventListener('input', function () {
+      if (timer) clearTimeout(timer);
+      var v = input.value;
+      timer = setTimeout(function () { ui.query = v; render(); }, 60);
+    });
+
+    $('searchClear').addEventListener('click', function () {
+      input.value = '';
+      ui.query = '';
+      render();
+      input.focus();
+    });
+
+    $('searchToggle').addEventListener('click', function () {
+      var wrap = $('searchWrap');
+      var open = wrap.hidden;
+      wrap.hidden = !open;
+      $('searchToggle').classList.toggle('on', open);
+      $('searchToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('searchToggle').setAttribute('aria-label', open ? '검색 닫기' : '검색 열기');
+      if (open) {
+        setTimeout(function () { input.focus(); }, 20);
+      } else if (input.value) {
+        input.value = '';
+        ui.query = '';
+        render();
+      }
+    });
+
+    $('detailClose').addEventListener('click', function () { closeDetail(false); });
+    $('detailOverlay').querySelector('.scrim').addEventListener('click', function () { closeDetail(false); });
+
+    $('dClearChk').addEventListener('click', function () {
+      var r = findRecipe(detailId);
+      if (!r) return;
+      r.ingredients.forEach(function (_, idx) { setChecked(r.id, idx, false); });
+      fillDetail(r);
+      toast('재료 체크를 모두 풀었어요');
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      if ($('detailOverlay').classList.contains('open')) closeDetail(false);
+    });
+
+    window.addEventListener('popstate', syncFromLocation);
+
+    // keep multiple tabs / devices-in-same-browser in sync
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === FAV_KEY) favStore = readStore(FAV_KEY);
+      else if (ev.key === CHK_KEY) chkStore = readStore(CHK_KEY);
+      else return;
+      render();
+      if (detailId !== null) {
+        var r = findRecipe(detailId);
+        if (r) fillDetail(r);
+      }
+    });
+  }
+
+  function init() {
+    bind();
+    if (window.initialData && typeof window.initialData === 'object') {
+      applyData(window.initialData);
+    }
+    render();
+    if (location.hash) syncFromLocation();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

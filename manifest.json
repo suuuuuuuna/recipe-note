@@ -1,0 +1,15 @@
+{
+  "name": "수나밥상 비법노트",
+  "short_name": "수나밥상",
+  "description": "유튜브·인스타그램에서 모은 레시피 20개 — 재료 체크하며 요리하는 레시피 노트",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F7F9",
+  "theme_color": "#F6F7F9",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
