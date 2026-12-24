@@ -138,13 +138,13 @@
     background:
       linear-gradient(200deg, rgba(255,200,170,.14) 0%, transparent 38%),
       linear-gradient(165deg, #ad1d29 0%, #8a1420 48%, #660d18 100%);
-    clip-path: polygon(0 2%, 50% 58%, 100% 2%, 100% 100%, 0 100%);
+    clip-path: polygon(0 2%, 50% 56%, 100% 2%, 100% 100%, 0 100%);
     filter: drop-shadow(0 -1px 2px rgba(60,4,10,.55));
   }
   .pocket::before{
     content:""; position:absolute; inset:0;
     background: linear-gradient(90deg, rgba(255,214,150,.55), rgba(255,240,200,.8), rgba(255,214,150,.55));
-    clip-path: polygon(0 2%, 50% 58%, 100% 2%, 100% 3.6%, 50% 60.4%, 0 3.6%);
+    clip-path: polygon(0 2%, 50% 56%, 100% 2%, 100% 3.5%, 50% 58.3%, 0 3.5%);
     opacity:.75;
   }
   .pocket::after{
@@ -156,7 +156,7 @@
     opacity:.55;
   }
   .flap-wrap{
-    position:absolute; left:5px; right:5px; top:5px; height:55%;
+    position:absolute; left:5px; right:5px; top:5px; height:54%;
     z-index:5; transform-origin: 50% 0%;
     transform-style:preserve-3d;
     transition: transform .85s cubic-bezier(.45,1.25,.5,1);
@@ -174,15 +174,15 @@
   .envelope.opening .flap-wrap{ transform: rotateX(-166deg); }
 
   .seal{
-    position:absolute; z-index:6; left:50%; top:58%;
-    width:74px; height:74px; margin:-37px 0 0 -37px;
+    position:absolute; z-index:6; left:50%; top:56.5%;
+    width:68px; height:68px; margin:-34px 0 0 -34px;
     display:flex; align-items:center; justify-content:center;
     border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
     background: radial-gradient(circle at 34% 28%, #e05a52 0%, #b02327 38%, #7c1219 78%, #520a0f 100%);
     box-shadow: 0 8px 16px rgba(0,0,0,.55), inset 0 2px 3px rgba(255,190,170,.55), inset 0 -4px 6px rgba(0,0,0,.5), 0 0 0 1.5px rgba(255,226,150,.55);
     transition: opacity .3s;
   }
-  .seal svg{ width:50px; height:50px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+  .seal svg{ width:46px; height:46px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
   @keyframes sealPop{
     0%{ transform: scale(1) rotate(0deg); opacity:1; }
     35%{ transform: scale(1.22) rotate(-12deg); opacity:1; }
@@ -192,26 +192,25 @@
   .envelope.opening .inner-letter{ opacity:1; transform: translateY(-30%) scale(1); }
 
   .env-label{
-    position:absolute; z-index:4; left:18px; bottom:16px;
-    font-family:var(--sans); font-size:11px; line-height:1.55; letter-spacing:1.6px;
-    color:#ffe6b0; text-shadow: 0 1px 2px rgba(60,4,10,.7);
+    position:absolute; z-index:4; left:0; right:0; bottom:7px; text-align:center;
+    font-family:var(--sans); font-size:9.5px; line-height:1.4; letter-spacing:1.1px;
+    color:#ffe6b0; text-shadow: 0 1px 2px rgba(60,4,10,.75); white-space:nowrap;
   }
-  .env-label b{ display:block; font-size:12px; letter-spacing:2.2px; font-weight:700; color:#fff1cf; }
   .env-to{
-    position:absolute; z-index:4; left:50%; bottom:18px; transform: translateX(-50%) rotate(-1.5deg);
-    display:flex; align-items:baseline; gap:9px; white-space:nowrap;
-    text-shadow: 0 2px 6px rgba(40,2,8,.65);
+    position:absolute; z-index:4; left:50%; bottom:24px; transform: translateX(-50%) rotate(-1.5deg);
+    display:flex; align-items:baseline; gap:7px; white-space:nowrap;
+    text-shadow: 0 2px 6px rgba(40,2,8,.7);
   }
-  .env-to .to-label{ font-family:var(--serif); font-weight:700; font-size:15px; letter-spacing:2.5px; color:var(--gold-bright); }
-  .env-to .to-name{ font-family:var(--hand); font-size:46px; line-height:1; color:#fff7e2; }
+  .env-to .to-label{ font-family:var(--serif); font-weight:700; font-size:13px; letter-spacing:2px; color:var(--gold-bright); }
+  .env-to .to-name{ font-family:var(--hand); font-size:40px; line-height:1; color:#fff7e2; }
   .env-stamp{
-    position:absolute; z-index:4; right:12px; bottom:12px; width:60px;
+    position:absolute; z-index:4; right:10px; bottom:8px; width:54px;
     transform: rotate(3.5deg);
     filter: drop-shadow(0 3px 5px rgba(30,0,4,.55));
   }
   .env-stamp svg{ display:block; width:100%; height:auto; }
   .env-postmark{
-    position:absolute; z-index:4; right:-6px; bottom:36px; width:178px;
+    position:absolute; z-index:4; right:-4px; bottom:42px; width:150px;
     color:#ffe9c0; opacity:.85; transform: rotate(-9deg); mix-blend-mode: screen;
     pointer-events:none;
   }
@@ -549,10 +548,7 @@
         <div class="inner-letter"></div>
         <div class="pocket"></div>
 
-        <div class="env-label">
-          <b>✈️ 북극 산타마을 항공우편</b>
-          AIR MAIL · SANTA VILLAGE
-        </div>
+        <div class="env-label">✈️ 북극 산타마을 항공우편 · AIR MAIL</div>
 
         <div class="env-to">
           <span class="to-label">TO.</span>
