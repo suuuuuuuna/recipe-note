@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html data-wide lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>소이 영상 추천</title>
+<style>
+  /* Soft lavender ground with white cards; indigo for 어린 철학자, warm orange for 초등 스토리 한국사, teal for 한자왕국, deep rose for 한자 삼국지. */
+  :root {
+    color-scheme: light dark;
+    --bg: #F7F5FC;
+    --card: #FFFFFF;
+    --fill: #F1EEF8;
+    --text: #1B1826;
+    --quiet: #615D72;
+    --faint: #8E8A9F;
+    --philo-ink: #5B4FD6;
+    --philo-solid: #5B4FD6;
+    --philo-soft: #EEEBFC;
+    --history-ink: #B53D0B;
+    --history-solid: #B53D0B;
+    --history-soft: #FFF0E5;
+    --hanja-ink: #0E7490;
+    --hanja-solid: #0E7490;
+    --hanja-soft: #E3F3F8;
+    --samguk-ink: #9D174D;
+    --samguk-solid: #9D174D;
+    --samguk-soft: #FBE9F0;
+    --accent-ink: var(--philo-ink);
+    --accent-solid: var(--philo-solid);
+    --accent-soft: var(--philo-soft);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121019;
+      --card: #1D1A27;
+      --fill: #292538;
+      --text: #F3F0FA;
+      --quiet: #BDB7CD;
+      --faint: #7C76A0;
+      --philo-ink: #B8B1FF;
+      --philo-solid: #5B4FD6;
+      --philo-soft: #2A2645;
+      --history-ink: #FFB482;
+      --history-solid: #B53D0B;
+      --history-soft: #382317;
+      --hanja-ink: #6FD8EE;
+      --hanja-solid: #0E7490;
+      --hanja-soft: #103038;
+      --samguk-ink: #F7A8C9;
+      --samguk-solid: #9D174D;
+      --samguk-soft: #3A1226;
+    }
+  }
+  body.program-hanja {
+    --accent-ink: var(--hanja-ink);
+    --accent-solid: var(--hanja-solid);
+    --accent-soft: var(--hanja-soft);
+  }
+  body.program-samguk {
+    --accent-ink: var(--samguk-ink);
+    --accent-solid: var(--samguk-solid);
+    --accent-soft: var(--samguk-soft);
+  }
+  body.program-history {
+    --accent-ink: var(--history-ink);
+    --accent-solid: var(--history-solid);
+    --accent-soft: var(--history-soft);
+  }
+  body.program-philo {
+    --accent-ink: var(--philo-ink);
+    --accent-solid: var(--philo-solid);
+    --accent-soft: var(--philo-soft);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+  [hidden] { display: none !important; }
+  button, input, a { font: inherit; }
+  button { color: inherit; }
+  .glyph { width: 20px; height: 20px; flex: none; }
+  .wrap {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 18px 16px calc(100px + env(safe-area-inset-bottom));
+  }
+  .top { margin: 2px 0 14px; }
+  h1 {
+    margin: 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(22px, 6.6vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .notice {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 11px 14px;
+    margin: 0 0 12px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .notice p { margin: 0; }
+  .notice p + p { margin-top: 7px; }
+  .notice strong { color: var(--text); font-weight: 700; }
+
+  /* 달성 현황 */
+  .summary {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 13px 16px 15px;
+    margin-bottom: 12px;
+  }
+  .summary-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .summary-title { color: var(--quiet); font-size: 13px; font-weight: 700; }
+  .summary-total { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .summary-total strong { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .summary-list { display: flex; flex-direction: column; gap: 10px; }
+  .summary-item { min-width: 0; }
+  .summary-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .summary-item.philo .summary-name { color: var(--philo-ink); }
+  .summary-item.history .summary-name { color: var(--history-ink); }
+  .summary-item.hanja .summary-name { color: var(--hanja-ink); }
+  .summary-item.samguk .summary-name { color: var(--samguk-ink); }
+  .summary-count { color: var(--text); white-space: nowrap; font-size: 12.5px; }
+  .bar { height: 8px; background: var(--fill); border-radius: 999px; overflow: hidden; }
+  .bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 180ms ease-out;
+  }
+  .summary-item.philo .bar i { background: var(--philo-ink); }
+  .summary-item.history .bar i { background: var(--history-ink); }
+  .summary-item.hanja .bar i { background: var(--hanja-ink); }
+  .summary-item.samguk .bar i { background: var(--samguk-ink); }
+
+  /* 프로그램 탭 */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+  .tab {
+    min-width: 0;
+    min-height: 48px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--fill);
+    color: var(--quiet);
+    padding: 8px 6px;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-size: clamp(12.5px, 3.7vw, 15px);
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 160ms ease-out, color 160ms ease-out;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tab[aria-selected="true"][data-program="philo"] {
+    background: var(--philo-solid);
+    color: #FFFFFF;
+  }
+  .tab[aria-selected="true"][data-program="history"] {
+    background: var(--history-solid);
+    color: #FFFFFF;
+  }
+  .tab[aria-selected="true"][data-program="hanja"] {
+    background: var(--hanja-solid);
+    color: #FFFFFF;
+  }
+  .tab[aria-selected="true"][data-program="samguk"] {
+    background: var(--samguk-solid);
+    color: #FFFFFF;
+  }
+  @media (min-width: 680px) {
+    .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  /* 추천 채널 · 영어 영상 14곳 */
+  .rec-card-wrap {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 15px 14px 16px;
+    margin: 0 0 14px;
+  }
+  .rec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 2px 10px;
+  }
+  .rec-head h2 {
+    margin: 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .rec-head span {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 700;
+  }
+  .rec-group-title {
+    margin: 14px 2px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--quiet);
+  }
+  .rec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .rec-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .rec-item {
+    background: var(--fill);
+    border-radius: 15px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 11px;
+  }
+  .rec-thumb {
+    width: 68px;
+    height: 88px;
+    border-radius: 11px;
+    overflow: hidden;
+    flex: none;
+    background: var(--card);
+    box-shadow: 0 1px 4px rgba(27,24,38,0.08);
+  }
+  .rec-thumb.sq {
+    height: 68px;
+    align-self: center;
+  }
+  .rec-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rec-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .rec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .rec-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .rec-pill {
+    flex: none;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    line-height: 1.1;
+  }
+  .rec-pill.yt { background: #FEE2E2; color: #B91C1C; }
+  .rec-pill.nf { background: #18181B; color: #FFFFFF; }
+  .rec-pill.web { background: var(--hanja-soft); color: var(--hanja-ink); }
+  @media (prefers-color-scheme: dark) {
+    .rec-pill.yt { background: #4C1D1D; color: #FCA5A5; }
+    .rec-pill.nf { background: #E4E4E7; color: #18181B; }
+  }
+  .rec-desc {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .rec-meta {
+    font-size: 11.5px;
+    color: var(--faint);
+    font-weight: 600;
+  }
+  .rec-link {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .rec-nolink {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.12);
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .ebs-divider {
+    margin: 22px 2px 10px;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--text);
+  }
+  .tab:active { transform: scale(.97); }
+  .tab:focus-visible, .pager-btn:focus-visible, .watch:focus-visible {
+    outline: 3px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  /* 목록 */
+  .list-card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 14px 12px 12px;
+  }
+  .prog-banner {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    background: var(--fill);
+  }
+  .prog-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 8px 8px;
+  }
+  .list-head h2 {
+    margin: 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(16px, 4.8vw, 19px);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+  .list-range { color: var(--quiet); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .ep-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ep {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 2px;
+    min-height: 56px;
+    padding: 2px 8px 2px 2px;
+    border-radius: 14px;
+    transition: background 160ms ease-out;
+  }
+  .ep.is-done { background: var(--accent-soft); }
+  .check {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .check input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .check .box {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--faint);
+    border-radius: 8px;
+    background: var(--card);
+    color: #FFFFFF;
+    transition: background 160ms ease-out, border-color 160ms ease-out;
+  }
+  .check .box .glyph { width: 18px; height: 18px; opacity: 0; transition: opacity 120ms ease-out; }
+  .check input:checked + .box { background: var(--accent-solid); border-color: var(--accent-solid); }
+  .check input:checked + .box .glyph { opacity: 1; }
+  .check input:focus-visible + .box { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+  .ep-main { min-width: 0; padding: 6px 0; }
+  .ep-title-row { display: flex; align-items: flex-start; gap: 6px; }
+  .ep-num {
+    flex: none;
+    padding-top: 1px;
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .ep-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .ep.is-done .ep-title {
+    color: var(--quiet);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--faint);
+  }
+  .ep-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 5px;
+    margin-top: 3px;
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .ep-tag {
+    flex: none;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .ep-tag.full { background: var(--accent-solid); color: #FFFFFF; }
+  .ep-tag.moa { background: var(--accent-soft); color: var(--accent-ink); }
+  .ep-tag.off { background: var(--fill); color: var(--quiet); }
+  .ep-meta .sep { color: var(--faint); }
+  .watch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 44px;
+    padding: 0 10px 0 7px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--accent-ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, background 160ms ease-out;
+  }
+  .watch .glyph { width: 18px; height: 18px; }
+  .watch:active { transform: scale(.97); }
+  .ep.is-done .watch { background: var(--card); }
+  .watch.is-search { background: var(--fill); color: var(--quiet); }
+  .watch.is-search .glyph { width: 17px; height: 17px; }
+
+  /* 페이지 이동 */
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .pager-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 96px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 160ms ease-out;
+  }
+  .pager-btn .glyph { width: 18px; height: 18px; }
+  .pager-btn:active:not(:disabled) { transform: scale(.97); }
+  .pager-btn:disabled { opacity: .32; cursor: default; }
+  .page-label { color: var(--quiet); font-size: 13px; font-weight: 700; white-space: nowrap; text-align: center; }
+
+  @media (min-width: 620px) {
+    .wrap { padding-left: 24px; padding-right: 24px; }
+    .summary-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+    .list-card { padding: 16px 16px 14px; }
+    .ep { padding-right: 10px; }
+  }
+  @media (min-width: 900px) {
+    .wrap { max-width: 820px; padding-top: 28px; }
+  }
+</style>
+</head>
+<body class="program-philo">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <h1>📺 소이 영상 추천</h1>
+  </header>
+
+  <section class="rec-card-wrap" aria-label="추천 채널 및 영어 영상 16곳">
+    <div class="rec-head">
+      <h2>⭐ 추천 채널 · 영어 영상</h2>
+      <span>총 16곳</span>
+    </div>
+
+    <div class="rec-group-title">🇺🇸 영어 영상 (5편)</div>
+    <div class="rec-grid">
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-littlefox.jpg" alt="리틀팍스"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">리틀팍스 (Little Fox)</span>
+            <span class="rec-pill yt">유튜브 · 앱</span>
+          </div>
+          <div class="rec-desc">동화 형식 영어 애니메이션. 풍부한 내레이션으로 시제·문장 구조를 익히기 좋아요.</div>
+          <div class="rec-meta">약 500편 무료 / 유료 월 3만원·연 22만원</div>
+          <a class="rec-link" href="https://www.youtube.com/@-LittleFox" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb"><img src="rec-pup.jpg" alt="퍼피 아카데미"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">퍼피 아카데미 (Pup Academy)</span>
+            <span class="rec-pill nf">넷플릭스</span>
+          </div>
+          <div class="rec-desc">강아지들의 비밀학교 이야기. 일상 회화와 다양한 감정 표현을 접하기 좋아요.</div>
+          <div class="rec-meta">시즌 1~2 (26화) · 회당 약 28분 · 전체관람가</div>
+          <div class="rec-nolink">📺 넷플릭스 앱에서 검색·시청</div>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-markrober.jpg" alt="마크 로버의 크런치랩스"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">마크 로버의 크런치랩스</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">전직 NASA 엔지니어의 기발한 과학 실험! 과학 어휘와 원리 설명 영어가 자연스러워요.</div>
+          <div class="rec-meta">Mark Rober 채널 무료 · 넷플릭스 Schooled! 2027.1 공개 예정</div>
+          <a class="rec-link" href="https://www.youtube.com/channel/UCY1kMZp36IQSyNx_9h4mpCg" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb"><img src="rec-emily.jpg" alt="에밀리의 유쾌한 실험실"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">에밀리의 유쾌한 실험실</span>
+            <span class="rec-pill nf">넷플릭스</span>
+          </div>
+          <div class="rec-desc">눈이 즐거운 신기한 과학 실험! 영어를 다 못 알아들어도 장면만으로 이해가 쉬워요.</div>
+          <div class="rec-meta">시즌 1 (10화) · 회당 11~14분 · 아침 30분 추천</div>
+          <div class="rec-nolink">📺 넷플릭스 앱에서 검색·시청</div>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb"><img src="rec-baking.jpg" alt="베이킹 임파서블"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">베이킹 임파서블</span>
+            <span class="rec-pill nf">넷플릭스</span>
+          </div>
+          <div class="rec-desc">베이킹과 공학이 만난 기상천외한 미션! 생생한 원어민 대화와 문제 해결 과정.</div>
+          <div class="rec-meta">시즌 1 (8화) · 회당 약 50분 · 전체관람가</div>
+          <div class="rec-nolink">📺 넷플릭스 앱에서 검색·시청</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rec-group-title">🏛️ 한국사 · 역사 (5곳)</div>
+    <div class="rec-grid">
+      <div class="rec-item">
+        <div class="rec-thumb"><img src="rec-first-history.jpg" alt="처음 만나는 인물 한국사"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">처음 만나는 인물 한국사</span>
+            <span class="rec-pill nf">넷플릭스</span>
+          </div>
+          <div class="rec-desc">최태성 진행 · KBS1 26부작. 스토리텔링·애니·재연으로 한국 위인들을 쉽게 익혀요.</div>
+          <div class="rec-meta">OTT: 넷플릭스 시청 가능 (KBS1 방영작)</div>
+          <div class="rec-nolink">📺 넷플릭스 앱에서 검색·시청</div>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb"><img src="rec-afterschool.jpg" alt="방과 후 초능력"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">방과 후 초능력</span>
+            <span class="rec-pill nf">넷플릭스</span>
+          </div>
+          <div class="rec-desc">최태성·민쩌미 출연! 역사·과학·한자·생활 퀴즈까지 방과 후 맞춤 교육 프로그램.</div>
+          <div class="rec-meta">OTT: 넷플릭스 · 왓챠 · 티빙 (친한 친구 민쩌미 기준) / KBS1</div>
+          <div class="rec-nolink">📺 넷플릭스 앱에서 검색·시청</div>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-jjin.jpg" alt="공부방 찐천재"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">공부방 찐천재</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">5분 역사만화 100강. 짧고 가볍게 역사 핵심만 훑어보기 좋아요.</div>
+          <a class="rec-link" href="https://www.youtube.com/channel/UCtVQ7lwb1Df2G73KPP94fjQ" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-choi.jpg" alt="최태성 초등TV"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">최태성 초등TV</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">쏙쏙 들어오는 초등 한국사 설명. 큰별쌤 눈높이 해설!</div>
+          <a class="rec-link" href="https://www.youtube.com/channel/UCYSmFPHb7224KrtlqmoTs2w" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-geni.jpg" alt="지니스쿨 역사"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">지니스쿨 역사</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">애니메이션으로 선사~조선~근현대사 한국사 흐름 잡기.</div>
+          <a class="rec-link" href="https://www.youtube.com/@Geni_History" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="rec-group-title">🔬 과학 · 호기심 · 생물 (3곳)</div>
+    <div class="rec-grid">
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-cocobora.jpg" alt="코코보라"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">코코보라</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">예능처럼 재미있는 과학 실험과 생활 궁금증 검증.</div>
+          <a class="rec-link" href="https://www.youtube.com/channel/UCl7MKZHz017uFK_gFrgD0sw" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-samul.jpg" alt="사물궁이"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">사물궁이</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">일상 속 엉뚱한 호기심을 과학적으로 명쾌하게 해결.</div>
+          <a class="rec-link" href="https://www.youtube.com/channel/UC7F6UDq3gykPZHWRhrj_BDw" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-fish.jpg" alt="수상한생선"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">수상한생선</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">생물 관찰·해부 영상으로 몰입감 높은 생명과학 채널.</div>
+          <a class="rec-link" href="https://www.youtube.com/channel/UCJJ_n7RI2ALoo5wdX2qzmYA" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="rec-group-title">📚 종합 · 교과 · 한자 (3곳)</div>
+    <div class="rec-grid">
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-ebskids.jpg" alt="EBS 키즈"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">EBS 키즈</span>
+            <span class="rec-pill yt">유튜브 무료</span>
+          </div>
+          <div class="rec-desc">믿고 보는 안전지대. 유해 걱정 없이 틀어두기 좋아요.</div>
+          <a class="rec-link" href="https://www.youtube.com/@EBSKids" target="_blank" rel="noopener">유튜브 채널 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-yong.jpg" alt="용선생 클래스"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">용선생 클래스</span>
+            <span class="rec-pill web">공식 웹 무료</span>
+          </div>
+          <div class="rec-desc">무료 음성 강의 120강(한국사·세계사 독해) + PDF 부가 자료.</div>
+          <a class="rec-link" href="https://www.yongclass.com/" target="_blank" rel="noopener">공식 사이트 열기</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-thumb sq"><img src="rec-hanja900.jpg" alt="천하무적 한자 900"></div>
+        <div class="rec-body">
+          <div class="rec-top">
+            <span class="rec-name">천하무적 한자 900</span>
+            <span class="rec-pill web">EBS 공식 무료</span>
+          </div>
+          <div class="rec-desc">노래와 만화로 초·중 필수 한자 900자 원리를 익혀요.</div>
+          <a class="rec-link" href="https://www.ebs.co.kr/tv/show?lectId=3105166&amp;prodId=10384" target="_blank" rel="noopener">EBS에서 보기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="ebs-divider">🎬 겨울방학 EBS 시리즈 체크표</h2>
+
+  <aside class="notice" aria-label="무료 재생 안내">
+    <p><strong>🧠 어린 철학자</strong>는 EBS 공식 유튜브, <strong>🏯 초등 스토리 한국사</strong>와 <strong>🀄 한자왕국</strong>은 EBS 초등 무료 영상으로 연결돼요. 한자왕국은 <strong>26화 전편</strong>이 로그인 없이 바로 재생되고, 아직 풀영상이 없는 회차는 <strong>유튜브 검색</strong>으로 이어져요.</p>
+    <p><strong>📜 한자 삼국지</strong>는 EBS 키즈 유튜브의 <strong>모아보기</strong> 영상이라 두세 회차가 한 영상에 담겼어요. 모아보기 행은 영상이 처음부터 재생되고 그 회차가 이어서 나와요. 2화는 EBS 키즈에 올라온 영상에 들어 있지 않아 <strong>검색</strong>으로 연결했어요.</p>
+  </aside>
+
+  <section class="summary" aria-label="완료 현황">
+    <div class="summary-head">
+      <span class="summary-title">전체 완료</span>
+      <span class="summary-total"><strong id="total-done">0</strong> / 127개 완료</span>
+    </div>
+    <div class="summary-list">
+      <div class="summary-item philo">
+        <div class="summary-line">
+          <span class="summary-name">🧠 어린 철학자</span>
+          <span class="summary-count" id="count-philo">0 / 42화 완료</span>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="bar-philo"></i></div>
+      </div>
+      <div class="summary-item history">
+        <div class="summary-line">
+          <span class="summary-name">🏯 초등 스토리 한국사</span>
+          <span class="summary-count" id="count-history">0 / 24강 완료</span>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="bar-history"></i></div>
+      </div>
+      <div class="summary-item hanja">
+        <div class="summary-line">
+          <span class="summary-name">🀄 한자왕국</span>
+          <span class="summary-count" id="count-hanja">0 / 26화 완료</span>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="bar-hanja"></i></div>
+      </div>
+      <div class="summary-item samguk">
+        <div class="summary-line">
+          <span class="summary-name">📜 한자 삼국지</span>
+          <span class="summary-count" id="count-samguk">0 / 35화 완료</span>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="bar-samguk"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="프로그램 선택">
+    <button type="button" class="tab" id="tab-philo" role="tab" aria-selected="true" aria-controls="list-philo" data-program="philo">🧠 어린 철학자</button>
+    <button type="button" class="tab" id="tab-history" role="tab" aria-selected="false" aria-controls="list-history" data-program="history" tabindex="-1">🏯 초등 스토리 한국사</button>
+    <button type="button" class="tab" id="tab-hanja" role="tab" aria-selected="false" aria-controls="list-hanja" data-program="hanja" tabindex="-1">🀄 한자왕국</button>
+    <button type="button" class="tab" id="tab-samguk" role="tab" aria-selected="false" aria-controls="list-samguk" data-program="samguk" tabindex="-1">📜 한자 삼국지</button>
+  </div>
+
+  <section class="list-card" id="list-card" aria-labelledby="list-title">
+    <div class="prog-banner">
+      <img id="prog-banner-img" src="prog-philo.jpg" alt="어린 철학자 메인 이미지">
+    </div>
+    <div class="list-head">
+      <h2 id="list-title">🧠 어린 철학자</h2>
+      <span class="list-range" id="list-range">1–10화 / 42화</span>
+    </div>
+    <ol class="ep-list" id="list-philo" role="tabpanel" aria-labelledby="tab-philo">
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="1화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_1">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">1화</span>
+                <span class="ep-title">감옥 탈출</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>8:54</span><span class="sep" aria-hidden="true">·</span><span>2026.03.04</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=xfMOgF-ZTWc" target="_blank" rel="noopener" aria-label="1화 감옥 탈출 유튜브 풀영상 보기 (8:54)" title="EP.1 감옥 탈출｜어린 철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="2화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_2">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">2화</span>
+                <span class="ep-title">삐리리 외계 통신</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>8:41</span><span class="sep" aria-hidden="true">·</span><span>2026.03.11</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=3sJX4rOeigs" target="_blank" rel="noopener" aria-label="2화 삐리리 외계 통신 유튜브 풀영상 보기 (8:41)" title="EP.2 삐리리 외계 통신｜어린 철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="3화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_3">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">3화</span>
+                <span class="ep-title">어느 날, 죽음이 보이기 시작했다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>9:03</span><span class="sep" aria-hidden="true">·</span><span>2026.03.18</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=COXfLpTFsJc" target="_blank" rel="noopener" aria-label="3화 어느 날, 죽음이 보이기 시작했다 유튜브 풀영상 보기 (9:03)" title="EP.3 어느 날, 죽음이 보이기 시작했다｜어린 철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="4화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_4">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">4화</span>
+                <span class="ep-title">작품명 변기</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP4–6</span><span>27:29</span><span class="sep" aria-hidden="true">·</span><span>2026.03.25</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=bUtk8yLKxQE" target="_blank" rel="noopener" aria-label="4화 작품명 변기 유튜브 모아보기 보기 (EP4–6 모아보기, 27:29)" title="[#예술이란] 변기가 미술관에?! 이것도 예술일까, 예술의 기준을 파고드는 초등학생들 🎨｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="5화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_5">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">5화</span>
+                <span class="ep-title">뇌를 파는 가게</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP4–6</span><span>27:29</span><span class="sep" aria-hidden="true">·</span><span>2026.04.01</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=bUtk8yLKxQE" target="_blank" rel="noopener" aria-label="5화 뇌를 파는 가게 유튜브 모아보기 보기 (EP4–6 모아보기, 27:29)" title="[#예술이란] 변기가 미술관에?! 이것도 예술일까, 예술의 기준을 파고드는 초등학생들 🎨｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="6화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_6">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">6화</span>
+                <span class="ep-title">엄마 말 안 듣기 게임</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP4–6</span><span>27:29</span><span class="sep" aria-hidden="true">·</span><span>2026.04.08</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=bUtk8yLKxQE" target="_blank" rel="noopener" aria-label="6화 엄마 말 안 듣기 게임 유튜브 모아보기 보기 (EP4–6 모아보기, 27:29)" title="[#예술이란] 변기가 미술관에?! 이것도 예술일까, 예술의 기준을 파고드는 초등학생들 🎨｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="7화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_7">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">7화</span>
+                <span class="ep-title">아이템 나눔합니다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP7–9</span><span>30:11</span><span class="sep" aria-hidden="true">·</span><span>2026.04.15</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=ocxZwDO9hNg" target="_blank" rel="noopener" aria-label="7화 아이템 나눔합니다 유튜브 모아보기 보기 (EP7–9 모아보기, 30:11)" title="[#생명의무게] 다람쥐 버거는 먹어도 될까?! 먹는다는 것의 의미를 파고드는 토론 🍔｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="8화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_8">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">8화</span>
+                <span class="ep-title">못생긴 백설 공주</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP7–9</span><span>30:11</span><span class="sep" aria-hidden="true">·</span><span>2026.04.22</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=ocxZwDO9hNg" target="_blank" rel="noopener" aria-label="8화 못생긴 백설 공주 유튜브 모아보기 보기 (EP7–9 모아보기, 30:11)" title="[#생명의무게] 다람쥐 버거는 먹어도 될까?! 먹는다는 것의 의미를 파고드는 토론 🍔｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="9화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_9">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">9화</span>
+                <span class="ep-title">다람쥐 버거</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP7–9</span><span>30:11</span><span class="sep" aria-hidden="true">·</span><span>2026.04.29</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=ocxZwDO9hNg" target="_blank" rel="noopener" aria-label="9화 다람쥐 버거 유튜브 모아보기 보기 (EP7–9 모아보기, 30:11)" title="[#생명의무게] 다람쥐 버거는 먹어도 될까?! 먹는다는 것의 의미를 파고드는 토론 🍔｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="10화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_10">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">10화</span>
+                <span class="ep-title">AI 시리즈 - 최후의 생존자</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>13:15</span><span class="sep" aria-hidden="true">·</span><span>2026.05.06</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=6K_QsHEdzRc" target="_blank" rel="noopener" aria-label="10화 AI 시리즈 - 최후의 생존자 유튜브 풀영상 보기 (13:15)" title="EP.10 최후의 생존자｜AI 시리즈 1부 ｜어린 철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="11화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_11">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">11화</span>
+                <span class="ep-title">AI 시리즈 - 초특가 휴머노이드</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>12:10</span><span class="sep" aria-hidden="true">·</span><span>2026.05.13</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=bWTyNTO6NOk" target="_blank" rel="noopener" aria-label="11화 AI 시리즈 - 초특가 휴머노이드 유튜브 풀영상 보기 (12:10)" title="EP.11 초특가 휴머노이드｜AI 시리즈 2부 ｜어린 철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="12화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_12">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">12화</span>
+                <span class="ep-title">AI 시리즈 - 쓸모 없는 인간</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>13:38</span><span class="sep" aria-hidden="true">·</span><span>2026.05.20</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=eSEaks3ydB4" target="_blank" rel="noopener" aria-label="12화 AI 시리즈 - 쓸모 없는 인간 유튜브 풀영상 보기 (13:38)" title="EP.12 쓸모없는 인간｜AI 시리즈 3부｜어린 철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="13화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_13">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">13화</span>
+                <span class="ep-title">어제의 애벌레, 내일의 나비</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP13·17·18</span><span>33:00</span><span class="sep" aria-hidden="true">·</span><span>2026.05.27</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=_LA_cPoK5hw" target="_blank" rel="noopener" aria-label="13화 어제의 애벌레, 내일의 나비 유튜브 모아보기 보기 (EP13·17·18 중 13화, 33:00)" title="[#정주행각] 10살이 내린 돈의 정의에 스튜디오 발칵 😳 시간까지 철학하는 아이들의 숨막히는 10분 토론 👏 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="14화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_14">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">14화</span>
+                <span class="ep-title">친구 시리즈 1부 - 마음을 통역해 드립니다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP14–16</span><span>29:03</span><span class="sep" aria-hidden="true">·</span><span>2026.06.03</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=DwvQP9cd3_Y" target="_blank" rel="noopener" aria-label="14화 친구 시리즈 1부 - 마음을 통역해 드립니다 유튜브 모아보기 보기 (EP14–16 모아보기, 29:03)" title="[#우정의기준] 불편한 친구도 친구일까? 친구의 속마음이 들린다면? 우정의 기준을 토론🤝 ｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="15화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_15">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">15화</span>
+                <span class="ep-title">친구 시리즈 2부 - 가위바위보 왕국</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP14–16</span><span>29:03</span><span class="sep" aria-hidden="true">·</span><span>2026.06.10</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=DwvQP9cd3_Y" target="_blank" rel="noopener" aria-label="15화 친구 시리즈 2부 - 가위바위보 왕국 유튜브 모아보기 보기 (EP14–16 모아보기, 29:03)" title="[#우정의기준] 불편한 친구도 친구일까? 친구의 속마음이 들린다면? 우정의 기준을 토론🤝 ｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="16화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_16">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">16화</span>
+                <span class="ep-title">친구 시리즈 3부 - 불편한 친구</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP14–16</span><span>29:03</span><span class="sep" aria-hidden="true">·</span><span>2026.06.17</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=DwvQP9cd3_Y" target="_blank" rel="noopener" aria-label="16화 친구 시리즈 3부 - 불편한 친구 유튜브 모아보기 보기 (EP14–16 모아보기, 29:03)" title="[#우정의기준] 불편한 친구도 친구일까? 친구의 속마음이 들린다면? 우정의 기준을 토론🤝 ｜#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="17화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_17">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">17화</span>
+                <span class="ep-title">뭐니 뭐니 해도 머니가 최고!</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP13·17·18</span><span>33:00</span><span class="sep" aria-hidden="true">·</span><span>2026.06.24</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=_LA_cPoK5hw" target="_blank" rel="noopener" aria-label="17화 뭐니 뭐니 해도 머니가 최고! 유튜브 모아보기 보기 (EP13·17·18 중 17화, 33:00)" title="[#정주행각] 10살이 내린 돈의 정의에 스튜디오 발칵 😳 시간까지 철학하는 아이들의 숨막히는 10분 토론 👏 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="18화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_18">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">18화</span>
+                <span class="ep-title">시간을 지배하는 자</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP13·17·18</span><span>33:00</span><span class="sep" aria-hidden="true">·</span><span>2026.07.01</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=_LA_cPoK5hw" target="_blank" rel="noopener" aria-label="18화 시간을 지배하는 자 유튜브 모아보기 보기 (EP13·17·18 중 18화, 33:00)" title="[#정주행각] 10살이 내린 돈의 정의에 스튜디오 발칵 😳 시간까지 철학하는 아이들의 숨막히는 10분 토론 👏 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="19화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_19">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">19화</span>
+                <span class="ep-title">유죄 인간</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP19–20</span><span>18:51</span><span class="sep" aria-hidden="true">·</span><span>2026.07.08</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=kbfgSOy-wHc" target="_blank" rel="noopener" aria-label="19화 유죄 인간 유튜브 모아보기 보기 (EP19–20 모아보기, 18:51)" title="[의도vs결과] 단종을 살렸더니 조선이 더 빨리 망했다?! 좋은 의도가 부른 최악의 결과를 토론하는 아이들 🔥 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="20화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_20">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">20화</span>
+                <span class="ep-title">단종 살리기 프로젝트</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP19–20</span><span>18:51</span><span class="sep" aria-hidden="true">·</span><span>2026.07.15</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=kbfgSOy-wHc" target="_blank" rel="noopener" aria-label="20화 단종 살리기 프로젝트 유튜브 모아보기 보기 (EP19–20 모아보기, 18:51)" title="[의도vs결과] 단종을 살렸더니 조선이 더 빨리 망했다?! 좋은 의도가 부른 최악의 결과를 토론하는 아이들 🔥 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="21화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_21">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">21화</span>
+                <span class="ep-title">감정 시리즈 1부 - 나는 왜 짜증이 날까</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP21–24</span><span>35:17</span><span class="sep" aria-hidden="true">·</span><span>2026.07.22</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=1rafPFfc5_Y" target="_blank" rel="noopener" aria-label="21화 감정 시리즈 1부 - 나는 왜 짜증이 날까 유튜브 모아보기 보기 (EP21–24 모아보기, 35:17)" title="[감정탐구] 왜 자꾸 짜증이 날까?! 아이들이 찾아낸 짜증의 이유 😤 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="22화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_22">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">22화</span>
+                <span class="ep-title">감정 시리즈 2부 - 나는 왜 질투가 날까</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP21–24</span><span>35:17</span><span class="sep" aria-hidden="true">·</span><span>2026.07.29</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=1rafPFfc5_Y" target="_blank" rel="noopener" aria-label="22화 감정 시리즈 2부 - 나는 왜 질투가 날까 유튜브 모아보기 보기 (EP21–24 모아보기, 35:17)" title="[감정탐구] 왜 자꾸 짜증이 날까?! 아이들이 찾아낸 짜증의 이유 😤 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="23화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_23">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">23화</span>
+                <span class="ep-title">감정 시리즈 3부 - 나는 왜 쟤가 좋을까</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP21–24</span><span>35:17</span><span class="sep" aria-hidden="true">·</span><span>2026.08.05</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=1rafPFfc5_Y" target="_blank" rel="noopener" aria-label="23화 감정 시리즈 3부 - 나는 왜 쟤가 좋을까 유튜브 모아보기 보기 (EP21–24 모아보기, 35:17)" title="[감정탐구] 왜 자꾸 짜증이 날까?! 아이들이 찾아낸 짜증의 이유 😤 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="24화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_24">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">24화</span>
+                <span class="ep-title">감정 시리즈 4부 - 나는 왜 쟤가 싫을까</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP21–24</span><span>35:17</span><span class="sep" aria-hidden="true">·</span><span>2026.08.12</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=1rafPFfc5_Y" target="_blank" rel="noopener" aria-label="24화 감정 시리즈 4부 - 나는 왜 쟤가 싫을까 유튜브 모아보기 보기 (EP21–24 모아보기, 35:17)" title="[감정탐구] 왜 자꾸 짜증이 날까?! 아이들이 찾아낸 짜증의 이유 😤 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="25화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_25">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">25화</span>
+                <span class="ep-title">특집 1부 - 세상 모든 사람들이 행복해질 수 있을까?</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>12:39</span><span class="sep" aria-hidden="true">·</span><span>2026.08.19</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=QnDv1Pi82c8" target="_blank" rel="noopener" aria-label="25화 특집 1부 - 세상 모든 사람들이 행복해질 수 있을까? 유튜브 풀영상 보기 (12:39)" title="[행복특집 1부] 행복이란 무엇일까? 저마다 다른 인생을 살아온 어른들과 아이들이 함께 찾은 행복ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="26화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_26">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">26화</span>
+                <span class="ep-title">특집 2부 - 세상 모든 사람들이 행복해질 수 있을까?</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">풀영상</span><span>13:03</span><span class="sep" aria-hidden="true">·</span><span>2026.08.26</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=HIruT-Ms0XY" target="_blank" rel="noopener" aria-label="26화 특집 2부 - 세상 모든 사람들이 행복해질 수 있을까? 유튜브 풀영상 보기 (13:03)" title="[행복특집 2부] 행복은 혼자서도 가능할까? 정재형과 동양 철학 교수의 대답은?ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="27화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_27">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">27화</span>
+                <span class="ep-title">자꾸 자꾸 하고 싶어!</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP27–29</span><span>28:19</span><span class="sep" aria-hidden="true">·</span><span>2026.09.02</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=Ka8lODko1T0" target="_blank" rel="noopener" aria-label="27화 자꾸 자꾸 하고 싶어! 유튜브 모아보기 보기 (EP27–29 모아보기, 28:19)" title="[양심vs욕망] &quot;아무도 안 보면, 훔쳐도 될까?&quot; 🤫 투명인간이 된 아이가 마주한 도덕적 딜레마ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="28화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_28">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">28화</span>
+                <span class="ep-title">어쩌다 마주친</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP27–29</span><span>28:19</span><span class="sep" aria-hidden="true">·</span><span>2026.09.09</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=Ka8lODko1T0" target="_blank" rel="noopener" aria-label="28화 어쩌다 마주친 유튜브 모아보기 보기 (EP27–29 모아보기, 28:19)" title="[양심vs욕망] &quot;아무도 안 보면, 훔쳐도 될까?&quot; 🤫 투명인간이 된 아이가 마주한 도덕적 딜레마ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="29화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_29">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">29화</span>
+                <span class="ep-title">황금 반지</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP27–29</span><span>28:19</span><span class="sep" aria-hidden="true">·</span><span>2026.09.16</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=Ka8lODko1T0" target="_blank" rel="noopener" aria-label="29화 황금 반지 유튜브 모아보기 보기 (EP27–29 모아보기, 28:19)" title="[양심vs욕망] &quot;아무도 안 보면, 훔쳐도 될까?&quot; 🤫 투명인간이 된 아이가 마주한 도덕적 딜레마ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="30화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_30">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">30화</span>
+                <span class="ep-title">절대로 불을 끄지 마시오!</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP30–32</span><span>29:43</span><span class="sep" aria-hidden="true">·</span><span>2026.09.23</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=5lvBpH8djHA" target="_blank" rel="noopener" aria-label="30화 절대로 불을 끄지 마시오! 유튜브 모아보기 보기 (EP30–32 모아보기, 29:43)" title="[가족의 사랑] &quot;엄마가 바퀴벌레로 변했다면?&quot; 😱 사랑할 수 있을지 솔직하게 답한 아이들ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="31화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_31">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">31화</span>
+                <span class="ep-title">누가 그린 그림</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP30–32</span><span>29:43</span><span class="sep" aria-hidden="true">·</span><span>2026.09.30</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=5lvBpH8djHA" target="_blank" rel="noopener" aria-label="31화 누가 그린 그림 유튜브 모아보기 보기 (EP30–32 모아보기, 29:43)" title="[가족의 사랑] &quot;엄마가 바퀴벌레로 변했다면?&quot; 😱 사랑할 수 있을지 솔직하게 답한 아이들ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="32화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_32">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">32화</span>
+                <span class="ep-title">바퀴벌레가 된 엄마</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP30–32</span><span>29:43</span><span class="sep" aria-hidden="true">·</span><span>2026.10.07</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=5lvBpH8djHA" target="_blank" rel="noopener" aria-label="32화 바퀴벌레가 된 엄마 유튜브 모아보기 보기 (EP30–32 모아보기, 29:43)" title="[가족의 사랑] &quot;엄마가 바퀴벌레로 변했다면?&quot; 😱 사랑할 수 있을지 솔직하게 답한 아이들ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="33화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_33">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">33화</span>
+                <span class="ep-title">저 촉법소년인데요?</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP33–34</span><span>20:29</span><span class="sep" aria-hidden="true">·</span><span>2026.10.14</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=vRUuYdT7Uyw" target="_blank" rel="noopener" aria-label="33화 저 촉법소년인데요? 유튜브 모아보기 보기 (EP33–34 모아보기, 20:29)" title="[촉법소년 vs SNS 금지법] 어려서 봐주고, 어려서 막고 🚨 초등학생들이 직접 따져본 소년법 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="34화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_34">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">34화</span>
+                <span class="ep-title">왜 우리만 안 되는데요?</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP33–34</span><span>20:29</span><span class="sep" aria-hidden="true">·</span><span>2026.10.21</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=vRUuYdT7Uyw" target="_blank" rel="noopener" aria-label="34화 왜 우리만 안 되는데요? 유튜브 모아보기 보기 (EP33–34 모아보기, 20:29)" title="[촉법소년 vs SNS 금지법] 어려서 봐주고, 어려서 막고 🚨 초등학생들이 직접 따져본 소년법 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="35화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_35">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">35화</span>
+                <span class="ep-title">나태지옥</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP35–36</span><span>18:49</span><span class="sep" aria-hidden="true">·</span><span>2026.10.28</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=KrVWKvM_sM4" target="_blank" rel="noopener" aria-label="35화 나태지옥 유튜브 모아보기 보기 (EP35–36 모아보기, 18:49)" title="[나태지옥] &quot;게으름의 기준은 뭘까?&quot; 🤔쉬는 건 휴식일까, 게으름일까? 아이들이 가른 한 끗 차이ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="36화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_36">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">36화</span>
+                <span class="ep-title">화분과 또또</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP35–36</span><span>18:49</span><span class="sep" aria-hidden="true">·</span><span>2026.11.04</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=KrVWKvM_sM4" target="_blank" rel="noopener" aria-label="36화 화분과 또또 유튜브 모아보기 보기 (EP35–36 모아보기, 18:49)" title="[나태지옥] &quot;게으름의 기준은 뭘까?&quot; 🤔쉬는 건 휴식일까, 게으름일까? 아이들이 가른 한 끗 차이ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="37화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_37">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">37화</span>
+                <span class="ep-title">경제철학 시리즈 1부 - 돈으로 마음을 삽니다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP37–38</span><span>19:39</span><span class="sep" aria-hidden="true">·</span><span>2026.11.11</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=ckE6H_2pbqQ" target="_blank" rel="noopener" aria-label="37화 경제철학 시리즈 1부 - 돈으로 마음을 삽니다 유튜브 모아보기 보기 (EP37–38 모아보기, 19:39)" title="[경제 철학] &quot;마이클 조던이 시대를 잘못 만나면?&quot; 🤔 같은 재능인데 시급은 왜 달라질까 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="38화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_38">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">38화</span>
+                <span class="ep-title">경제철학 시리즈 2부 - 한 시간의 값</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP37–38</span><span>19:39</span><span class="sep" aria-hidden="true">·</span><span>2026.11.18</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=ckE6H_2pbqQ" target="_blank" rel="noopener" aria-label="38화 경제철학 시리즈 2부 - 한 시간의 값 유튜브 모아보기 보기 (EP37–38 모아보기, 19:39)" title="[경제 철학] &quot;마이클 조던이 시대를 잘못 만나면?&quot; 🤔 같은 재능인데 시급은 왜 달라질까 ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="39화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_39">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">39화</span>
+                <span class="ep-title">어둠 속 그 녀석</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP39–41</span><span>29:57</span><span class="sep" aria-hidden="true">·</span><span>2026.11.25</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=DEmsjTGsUg0" target="_blank" rel="noopener" aria-label="39화 어둠 속 그 녀석 유튜브 모아보기 보기 (EP39–41 모아보기, 29:57)" title="[심리 철학] 꿈에 조상님이 불러준 숫자 &quot;3, 17, 32…&quot; 💸 프로이트, 융, 뇌과학까지 꿈은 도대체 왜 꾸는 걸까?ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="40화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_40">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">40화</span>
+                <span class="ep-title">우리 반은 너스페이스를 입는다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP39–41</span><span>29:57</span><span class="sep" aria-hidden="true">·</span><span>2026.12.02</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=DEmsjTGsUg0" target="_blank" rel="noopener" aria-label="40화 우리 반은 너스페이스를 입는다 유튜브 모아보기 보기 (EP39–41 모아보기, 29:57)" title="[심리 철학] 꿈에 조상님이 불러준 숫자 &quot;3, 17, 32…&quot; 💸 프로이트, 융, 뇌과학까지 꿈은 도대체 왜 꾸는 걸까?ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="5">
+            <label class="check" aria-label="41화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_41">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">41화</span>
+                <span class="ep-title">당신이 잠든 사이</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 EP39–41</span><span>29:57</span><span class="sep" aria-hidden="true">·</span><span>2026.12.09</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=DEmsjTGsUg0" target="_blank" rel="noopener" aria-label="41화 당신이 잠든 사이 유튜브 모아보기 보기 (EP39–41 모아보기, 29:57)" title="[심리 철학] 꿈에 조상님이 불러준 숫자 &quot;3, 17, 32…&quot; 💸 프로이트, 융, 뇌과학까지 꿈은 도대체 왜 꾸는 걸까?ㅣ#어린철학자">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="5">
+            <label class="check" aria-label="42화 완료 표시">
+              <input type="checkbox" data-key="ebs_philo_42">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">42화</span>
+                <span class="ep-title">도장을 찍었을 뿐이야!</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag off">유튜브 풀영상 미업로드</span><span>2026.12.16</span></span>
+            </div>
+            <a class="watch is-search" href="https://www.youtube.com/results?search_query=EBS%20%EC%96%B4%EB%A6%B0%20%EC%B2%A0%ED%95%99%EC%9E%90%2042%ED%99%94%20%EB%8F%84%EC%9E%A5%EC%9D%84%20%EC%B0%8D%EC%97%88%EC%9D%84%20%EB%BF%90%EC%9D%B4%EC%95%BC" target="_blank" rel="noopener" aria-label="42화 도장을 찍었을 뿐이야! 유튜브에서 검색 (유튜브 풀영상 미업로드)" title="유튜브에 아직 풀영상이 없어요. 검색 결과로 이동합니다.">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+              <span>검색</span>
+            </a>
+          </li>
+    </ol>
+    <ol class="ep-list" id="list-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="1강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_1">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">1강</span>
+                <span class="ep-title">선사시대의 생활 모습 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150731_0907550_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="2강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_2">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">2강</span>
+                <span class="ep-title">선사시대의 생활모습 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150805_0908607_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="3강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_3">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">3강</span>
+                <span class="ep-title">처음 세운 나라, 고조선 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150812_0908956_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="4강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_4">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">4강</span>
+                <span class="ep-title">처음 세운 나라, 고조선 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150819_150899_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="5강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_5">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">5강</span>
+                <span class="ep-title">삼국의 건국과 발전 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150826_1308173_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="6강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_6">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">6강</span>
+                <span class="ep-title">삼국의 건국과 발전 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150902_1109763_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="7강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_7">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">7강</span>
+                <span class="ep-title">삼국통일과 발해의 건국 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150910_090942_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="8강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_8">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">8강</span>
+                <span class="ep-title">삼국통일과 발해의 건국 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150916_1109105_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="9강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_9">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">9강</span>
+                <span class="ep-title">후삼국 통일 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20150924_1309522_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="10강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_10">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">10강</span>
+                <span class="ep-title">후삼국 통일 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151001_1310444_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="11강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_11">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">11강</span>
+                <span class="ep-title">세계 속의 고려 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151007_0910770_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="12강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_12">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">12강</span>
+                <span class="ep-title">세계 속의 고려 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151015_1210584_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="13강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_13">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">13강</span>
+                <span class="ep-title">외적의 침입과 극복 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151022_1410795_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="14강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_14">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">14강</span>
+                <span class="ep-title">외적의 침입과 극복 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151029_1110523_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="15강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_15">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">15강</span>
+                <span class="ep-title">고려 문화의 발전 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151104_0911974_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="16강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_16">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">16강</span>
+                <span class="ep-title">고려 문화의 발전 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151112_131100_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="17강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_17">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">17강</span>
+                <span class="ep-title">조선의 건국 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151119_1411315_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="18강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_18">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">18강</span>
+                <span class="ep-title">조선의 건국 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151126_0911340_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="19강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_19">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">19강</span>
+                <span class="ep-title">조선의 문화와 과학의 발전 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151203_1312455_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="20강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_20">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">20강</span>
+                <span class="ep-title">조선의 문화와 과학의 발전 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151210_1012511_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="21강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_21">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">21강</span>
+                <span class="ep-title">유교의 전통과 생활 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151218_0912954_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="22강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_22">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">22강</span>
+                <span class="ep-title">유교의 전통과 생활 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151224_131214_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="23강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_23">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">23강</span>
+                <span class="ep-title">임진왜란과 병자호란 (1)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10016271/m05/20151231_1312158_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="24강 완료 표시">
+              <input type="checkbox" data-key="ebs_history_24">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">24강</span>
+                <span class="ep-title">임진왜란과 병자호란 (2)</span>
+              </div>
+              
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10016271/m05/20160108_0901111_l.mp4" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+    </ol>
+    <ol class="ep-list" id="list-hanja" role="tabpanel" aria-labelledby="tab-hanja" hidden>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="1화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_1">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">1화</span>
+                <span class="ep-title">한자왕국으로 간 다나</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>8:46</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151015_1310994_l.mp4" target="_blank" rel="noopener" aria-label="1화 한자왕국으로 간 다나 EBS 무료 영상 보기 (8:46)" title="스쿨랜드 한자왕국 1화 한자왕국으로 간 다나｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="2화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_2">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">2화</span>
+                <span class="ep-title">한자왕국을 되살려라</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>9:50</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151022_1110427_l.mp4" target="_blank" rel="noopener" aria-label="2화 한자왕국을 되살려라 EBS 무료 영상 보기 (9:50)" title="스쿨랜드 한자왕국 2화 한자왕국을 되살려라｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="3화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_3">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">3화</span>
+                <span class="ep-title">과수원에서 만난 개구리</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:07</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151029_1210218_l.mp4" target="_blank" rel="noopener" aria-label="3화 과수원에서 만난 개구리 EBS 무료 영상 보기 (10:07)" title="스쿨랜드 한자왕국 3화 과수원에서 만난 개구리｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="4화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_4">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">4화</span>
+                <span class="ep-title">병균을 물리쳐라</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:04</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151106_1111464_l.mp4" target="_blank" rel="noopener" aria-label="4화 병균을 물리쳐라 EBS 무료 영상 보기 (10:04)" title="스쿨랜드 한자왕국 4화 병균을 물리쳐라｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="5화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_5">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">5화</span>
+                <span class="ep-title">수달 구하기</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:08</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151112_1211391_l.mp4" target="_blank" rel="noopener" aria-label="5화 수달 구하기 EBS 무료 영상 보기 (10:08)" title="스쿨랜드 한자왕국 5화 수달 구하기｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="6화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_6">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">6화</span>
+                <span class="ep-title">나를 믿어줘</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:08</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151118_2011199_l.mp4" target="_blank" rel="noopener" aria-label="6화 나를 믿어줘 EBS 무료 영상 보기 (10:08)" title="스쿨랜드 한자왕국 6화 나를 믿어줘｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="7화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_7">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">7화</span>
+                <span class="ep-title">예뻐지고 싶어요</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:00</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151127_1611357_l.mp4" target="_blank" rel="noopener" aria-label="7화 예뻐지고 싶어요 EBS 무료 영상 보기 (10:00)" title="스쿨랜드 한자왕국 7화 예뻐지고 싶어요｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="8화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_8">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">8화</span>
+                <span class="ep-title">양보는 아름다워</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:02</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151204_1112715_l.mp4" target="_blank" rel="noopener" aria-label="8화 양보는 아름다워 EBS 무료 영상 보기 (11:02)" title="스쿨랜드 한자왕국 8화 양보는 아름다워｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="9화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_9">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">9화</span>
+                <span class="ep-title">도서관에 간 다나</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:06</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151210_1212507_l.mp4" target="_blank" rel="noopener" aria-label="9화 도서관에 간 다나 EBS 무료 영상 보기 (11:06)" title="스쿨랜드 한자왕국 9화 도서관에 간 다나｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="10화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_10">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">10화</span>
+                <span class="ep-title">할아버지와 털모자</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:19</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151217_0812987_l.mp4" target="_blank" rel="noopener" aria-label="10화 할아버지와 털모자 EBS 무료 영상 보기 (11:19)" title="스쿨랜드 한자왕국 10화 할아버지와 털모자｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="11화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_11">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">11화</span>
+                <span class="ep-title">강아지를 부탁해</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:07</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151224_1712417_l.mp4" target="_blank" rel="noopener" aria-label="11화 강아지를 부탁해 EBS 무료 영상 보기 (11:07)" title="스쿨랜드 한자왕국 11화 강아지를 부탁해｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="12화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_12">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">12화</span>
+                <span class="ep-title">과소비는 무서워</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:40</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2015/10017766/m05/20151231_1112707_l.mp4" target="_blank" rel="noopener" aria-label="12화 과소비는 무서워 EBS 무료 영상 보기 (11:40)" title="스쿨랜드 한자왕국 12화 과소비는 무서워｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="13화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_13">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">13화</span>
+                <span class="ep-title">아버지의 신발</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:46</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160107_1701251_l.mp4" target="_blank" rel="noopener" aria-label="13화 아버지의 신발 EBS 무료 영상 보기 (11:46)" title="스쿨랜드 한자왕국 13화 아버지의 신발｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="14화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_14">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">14화</span>
+                <span class="ep-title">행운 뽑기</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:43</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160114_1001551_l.mp4" target="_blank" rel="noopener" aria-label="14화 행운 뽑기 EBS 무료 영상 보기 (10:43)" title="스쿨랜드 한자왕국 14화 행운 뽑기｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="15화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_15">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">15화</span>
+                <span class="ep-title">미술관에서 생긴 일</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>9:50</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160122_1401549_l.mp4" target="_blank" rel="noopener" aria-label="15화 미술관에서 생긴 일 EBS 무료 영상 보기 (9:50)" title="스쿨랜드 한자왕국 15화 미술관에서 생긴 일｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="16화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_16">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">16화</span>
+                <span class="ep-title">내 동생 깜우</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:59</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160127_1801203_l.mp4" target="_blank" rel="noopener" aria-label="16화 내 동생 깜우 EBS 무료 영상 보기 (10:59)" title="스쿨랜드 한자왕국 16화 내 동생 깜우｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="17화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_17">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">17화</span>
+                <span class="ep-title">게임중독! 벗어나고파</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:09</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160204_1102517_l.mp4" target="_blank" rel="noopener" aria-label="17화 게임중독! 벗어나고파 EBS 무료 영상 보기 (11:09)" title="스쿨랜드 한자왕국 17화 게임중독! 벗어나고파｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="18화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_18">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">18화</span>
+                <span class="ep-title">다나의 꿈</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:27</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160212_1502227_l.mp4" target="_blank" rel="noopener" aria-label="18화 다나의 꿈 EBS 무료 영상 보기 (11:27)" title="스쿨랜드 한자왕국 18화 다나의 꿈｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="19화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_19">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">19화</span>
+                <span class="ep-title">조언의 여왕</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:23</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160219_1402786_l.mp4" target="_blank" rel="noopener" aria-label="19화 조언의 여왕 EBS 무료 영상 보기 (11:23)" title="스쿨랜드 한자왕국 19화 조언의 여왕｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="20화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_20">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">20화</span>
+                <span class="ep-title">가짜 공짜 할머니</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:36</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160225_1702992_l.mp4" target="_blank" rel="noopener" aria-label="20화 가짜 공짜 할머니 EBS 무료 영상 보기 (11:36)" title="스쿨랜드 한자왕국 20화 가짜 공짜 할머니｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="21화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_21">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">21화</span>
+                <span class="ep-title">우리는 모두 친구</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:57</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160304_1103805_l.mp4" target="_blank" rel="noopener" aria-label="21화 우리는 모두 친구 EBS 무료 영상 보기 (10:57)" title="스쿨랜드 한자왕국 21화 우리는 모두 친구｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="22화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_22">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">22화</span>
+                <span class="ep-title">방송국에 온 왕자</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>11:40</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160310_1003955_l.mp4" target="_blank" rel="noopener" aria-label="22화 방송국에 온 왕자 EBS 무료 영상 보기 (11:40)" title="스쿨랜드 한자왕국 22화 방송국에 온 왕자｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="23화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_23">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">23화</span>
+                <span class="ep-title">전기 먹는 까마귀</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:00</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160318_1703920_l.mp4" target="_blank" rel="noopener" aria-label="23화 전기 먹는 까마귀 EBS 무료 영상 보기 (10:00)" title="스쿨랜드 한자왕국 23화 전기 먹는 까마귀｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="24화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_24">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">24화</span>
+                <span class="ep-title">엄마가 달라졌다!</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>12:16</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160324_1103354_l.mp4" target="_blank" rel="noopener" aria-label="24화 엄마가 달라졌다! EBS 무료 영상 보기 (12:16)" title="스쿨랜드 한자왕국 24화 엄마가 달라졌다!｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="25화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_25">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">25화</span>
+                <span class="ep-title">지구 온난화를 막아라</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:59</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160330_180337_l.mp4" target="_blank" rel="noopener" aria-label="25화 지구 온난화를 막아라 EBS 무료 영상 보기 (10:59)" title="스쿨랜드 한자왕국 25화 지구 온난화를 막아라｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="26화 완료 표시">
+              <input type="checkbox" data-key="ebs_hanja_26">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">26화</span>
+                <span class="ep-title">반칙왕 축구시합</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag full">무료 전편</span><span>10:28</span><span class="sep" aria-hidden="true">·</span><span>EBS 초등</span></span>
+            </div>
+            <a class="watch" href="https://mstrprimary.ebs.co.kr/ebsvod/elmt/2016/10017766/m05/20160408_1604933_l.mp4" target="_blank" rel="noopener" aria-label="26화 반칙왕 축구시합 EBS 무료 영상 보기 (10:28)" title="스쿨랜드 한자왕국 26화 반칙왕 축구시합｜EBS 초등 무료 영상">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+    </ol>
+    <ol class="ep-list" id="list-samguk" role="tabpanel" aria-labelledby="tab-samguk" hidden>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="1화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_1">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">1화</span>
+                <span class="ep-title">삼 형제가 만나다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 1화</span><span>11:55</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=H3DVX1Qm_Vs" target="_blank" rel="noopener" aria-label="1화 삼 형제가 만나다 유튜브 모아보기 보기 (1화 영상, 11:55)" title="한자로 통(通)하는 삼국지 1화 삼 형제가 만나다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="2화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_2">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">2화</span>
+                <span class="ep-title">세 영웅, 황건적과 맞서다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag off">유튜브 영상 없음</span></span>
+            </div>
+            <a class="watch is-search" href="https://www.youtube.com/results?search_query=%ED%95%9C%EC%9E%90%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%82%BC%EA%B5%AD%EC%A7%80%202%ED%99%94%20%EC%84%B8%20%EC%98%81%EC%9B%85%20%ED%99%A9%EA%B1%B4%EC%A0%81%EA%B3%BC%20%EB%A7%9E%EC%84%9C%EB%8B%A4" target="_blank" rel="noopener" aria-label="2화 세 영웅, 황건적과 맞서다 유튜브에서 검색 (EBS 키즈 모아보기 영상에 없음)" title="EBS 키즈에 이 회차가 든 영상이 없어요. 유튜브 검색으로 이동합니다.">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+              <span>검색</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="3화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_3">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">3화</span>
+                <span class="ep-title">유비, 지혜를 발휘하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 3–4화</span><span>25:59</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=nr9Jm9VdAUU" target="_blank" rel="noopener" aria-label="3화 유비, 지혜를 발휘하다 유튜브 모아보기 보기 (3–4화 영상, 25:59)" title="한자로 통(通)하는 삼국지 3화 유비, 지혜를 발휘하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="4화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_4">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">4화</span>
+                <span class="ep-title">세 영웅, 쫓기다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 3–4화</span><span>25:59</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=nr9Jm9VdAUU" target="_blank" rel="noopener" aria-label="4화 세 영웅, 쫓기다 유튜브 모아보기 보기 (3–4화 영상, 25:59)" title="한자로 통(通)하는 삼국지 4화 세 영웅, 쫓기다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="5화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_5">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">5화</span>
+                <span class="ep-title">환관들을 몰아내다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 5–6화</span><span>27:05</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=scqk4cckmvY" target="_blank" rel="noopener" aria-label="5화 환관들을 몰아내다 유튜브 모아보기 보기 (5–6화 영상, 27:05)" title="한자로 통(通)하는 삼국지 5화 환관들을 몰아내다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="6화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_6">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">6화</span>
+                <span class="ep-title">동탁, 황제를 바꾸다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 5–6화</span><span>27:05</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=scqk4cckmvY" target="_blank" rel="noopener" aria-label="6화 동탁, 황제를 바꾸다 유튜브 모아보기 보기 (5–6화 영상, 27:05)" title="한자로 통(通)하는 삼국지 6화 동탁, 황제를 바꾸다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="7화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_7">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">7화</span>
+                <span class="ep-title">동탁, 도망가다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 7–8화</span><span>26:58</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=iL1SOP8rxh0" target="_blank" rel="noopener" aria-label="7화 동탁, 도망가다 유튜브 모아보기 보기 (7–8화 영상, 26:58)" title="한자로 통(通)하는 삼국지 7화 동탁, 도망가다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="8화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_8">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">8화</span>
+                <span class="ep-title">생과 사의 갈림길에 선 조조</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 7–8화</span><span>26:58</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=iL1SOP8rxh0" target="_blank" rel="noopener" aria-label="8화 생과 사의 갈림길에 선 조조 유튜브 모아보기 보기 (7–8화 영상, 26:58)" title="한자로 통(通)하는 삼국지 8화 생과 사의 갈림길에 선 조조｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="9화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_9">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">9화</span>
+                <span class="ep-title">동탁, 최후를 맞이하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 9–10화</span><span>24:42</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=9ofAY8ej7Jw" target="_blank" rel="noopener" aria-label="9화 동탁, 최후를 맞이하다 유튜브 모아보기 보기 (9–10화 영상, 24:42)" title="한자로 통(通)하는 삼국지 9화 동탁, 최후를 맞이하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="1">
+            <label class="check" aria-label="10화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_10">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">10화</span>
+                <span class="ep-title">조조, 황제를 얻다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 9–10화</span><span>24:42</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=9ofAY8ej7Jw" target="_blank" rel="noopener" aria-label="10화 조조, 황제를 얻다 유튜브 모아보기 보기 (9–10화 영상, 24:42)" title="한자로 통(通)하는 삼국지 10화 조조, 황제를 얻다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="11화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_11">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">11화</span>
+                <span class="ep-title">장비, 여포에게 당하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 11–12화</span><span>24:27</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=74QblyGOjyI" target="_blank" rel="noopener" aria-label="11화 장비, 여포에게 당하다 유튜브 모아보기 보기 (11–12화 영상, 24:27)" title="한자로 통(通)하는 삼국지 11화 장비, 여포에게 당하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="12화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_12">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">12화</span>
+                <span class="ep-title">위기에 빠진 삼 형제</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 11–12화</span><span>24:27</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=74QblyGOjyI" target="_blank" rel="noopener" aria-label="12화 위기에 빠진 삼 형제 유튜브 모아보기 보기 (11–12화 영상, 24:27)" title="한자로 통(通)하는 삼국지 12화 위기에 빠진 삼 형제｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="13화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_13">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">13화</span>
+                <span class="ep-title">원술, 황제가 되다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 13–14화</span><span>24:09</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=fe3y6qRe6-Y" target="_blank" rel="noopener" aria-label="13화 원술, 황제가 되다 유튜브 모아보기 보기 (13–14화 영상, 24:09)" title="한자로 통(通)하는 삼국지 13화 원술, 황제가 되다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="14화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_14">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">14화</span>
+                <span class="ep-title">여포, 크게 화를 내다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 13–14화</span><span>24:09</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=fe3y6qRe6-Y" target="_blank" rel="noopener" aria-label="14화 여포, 크게 화를 내다 유튜브 모아보기 보기 (13–14화 영상, 24:09)" title="한자로 통(通)하는 삼국지 14화 여포, 크게 화를 내다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="15화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_15">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">15화</span>
+                <span class="ep-title">삼 형제, 헤어지다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 15–16화</span><span>24:21</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=UaBPqxCU1OU" target="_blank" rel="noopener" aria-label="15화 삼 형제, 헤어지다 유튜브 모아보기 보기 (15–16화 영상, 24:21)" title="한자로 통(通)하는 삼국지 15화 삼 형제, 헤어지다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="16화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_16">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">16화</span>
+                <span class="ep-title">여포의 최후</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 15–16화</span><span>24:21</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=UaBPqxCU1OU" target="_blank" rel="noopener" aria-label="16화 여포의 최후 유튜브 모아보기 보기 (15–16화 영상, 24:21)" title="한자로 통(通)하는 삼국지 16화 여포의 최후｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="17화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_17">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">17화</span>
+                <span class="ep-title">조조, 삼 형제를 의심하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 17–18화</span><span>24:59</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=ihLoGqmvv-0" target="_blank" rel="noopener" aria-label="17화 조조, 삼 형제를 의심하다 유튜브 모아보기 보기 (17–18화 영상, 24:59)" title="한자로 통(通)하는 삼국지 17화 조조, 삼 형제를 의심하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="18화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_18">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">18화</span>
+                <span class="ep-title">유비, 천둥소리에 놀라다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 17–18화</span><span>24:59</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=ihLoGqmvv-0" target="_blank" rel="noopener" aria-label="18화 유비, 천둥소리에 놀라다 유튜브 모아보기 보기 (17–18화 영상, 24:59)" title="한자로 통(通)하는 삼국지 18화 유비, 천둥소리에 놀라다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="19화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_19">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">19화</span>
+                <span class="ep-title">원소, 천하를 바라보다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 19–20화</span><span>23:45</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=BrZGMhAHXr8" target="_blank" rel="noopener" aria-label="19화 원소, 천하를 바라보다 유튜브 모아보기 보기 (19–20화 영상, 23:45)" title="한자로 통(通)하는 삼국지 19화 원소, 천하를 바라보다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="2">
+            <label class="check" aria-label="20화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_20">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">20화</span>
+                <span class="ep-title">삼 형제, 조조를 벗어나다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 19–20화</span><span>23:45</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=BrZGMhAHXr8" target="_blank" rel="noopener" aria-label="20화 삼 형제, 조조를 벗어나다 유튜브 모아보기 보기 (19–20화 영상, 23:45)" title="한자로 통(通)하는 삼국지 20화 삼 형제, 조조를 벗어나다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="21화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_21">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">21화</span>
+                <span class="ep-title">삼 형제, 서주를 되찾다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 21–22화</span><span>24:46</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=eceTLJVaYWE" target="_blank" rel="noopener" aria-label="21화 삼 형제, 서주를 되찾다 유튜브 모아보기 보기 (21–22화 영상, 24:46)" title="한자로 통(通)하는 삼국지 21화 삼 형제, 서주를 되찾다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="22화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_22">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">22화</span>
+                <span class="ep-title">원소, 삼 형제를 도와주다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 21–22화</span><span>24:46</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=eceTLJVaYWE" target="_blank" rel="noopener" aria-label="22화 원소, 삼 형제를 도와주다 유튜브 모아보기 보기 (21–22화 영상, 24:46)" title="한자로 통(通)하는 삼국지 22화 원소, 삼 형제를 도와주다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="23화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_23">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">23화</span>
+                <span class="ep-title">조조, 삼 형제를 공격하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 23–24화</span><span>25:22</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=msGYpCepoUU" target="_blank" rel="noopener" aria-label="23화 조조, 삼 형제를 공격하다 유튜브 모아보기 보기 (23–24화 영상, 25:22)" title="한자로 통(通)하는 삼국지 23화 조조, 삼 형제를 공격하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="24화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_24">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">24화</span>
+                <span class="ep-title">관우, 조조에게 항복하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 23–24화</span><span>25:22</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=msGYpCepoUU" target="_blank" rel="noopener" aria-label="24화 관우, 조조에게 항복하다 유튜브 모아보기 보기 (23–24화 영상, 25:22)" title="한자로 통(通)하는 삼국지 24화 관우, 조조에게 항복하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="25화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_25">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">25화</span>
+                <span class="ep-title">관우, 조조를 벗어나다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 25–26화</span><span>24:35</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=BGZXUqPczxM" target="_blank" rel="noopener" aria-label="25화 관우, 조조를 벗어나다 유튜브 모아보기 보기 (25–26화 영상, 24:35)" title="한자로 통(通)하는 삼국지 25화 관우, 조조를 벗어나다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="26화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_26">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">26화</span>
+                <span class="ep-title">삼 형제, 천하를 꿈꾸다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 25–26화</span><span>24:35</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=BGZXUqPczxM" target="_blank" rel="noopener" aria-label="26화 삼 형제, 천하를 꿈꾸다 유튜브 모아보기 보기 (25–26화 영상, 24:35)" title="한자로 통(通)하는 삼국지 26화 삼 형제, 천하를 꿈꾸다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="27화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_27">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">27화</span>
+                <span class="ep-title">유비, 조조를 공격하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 27–28화</span><span>25:53</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=4QdAQDGUXiQ" target="_blank" rel="noopener" aria-label="27화 유비, 조조를 공격하다 유튜브 모아보기 보기 (27–28화 영상, 25:53)" title="한자로 통(通)하는 삼국지 27화 유비, 조조를 공격하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="28화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_28">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">28화</span>
+                <span class="ep-title">삼 형제, 유표에게 가다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 27–28화</span><span>25:53</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=4QdAQDGUXiQ" target="_blank" rel="noopener" aria-label="28화 삼 형제, 유표에게 가다 유튜브 모아보기 보기 (27–28화 영상, 25:53)" title="한자로 통(通)하는 삼국지 28화 삼 형제, 유표에게 가다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="29화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_29">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">29화</span>
+                <span class="ep-title">유비, 적로마를 얻다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 29–30화</span><span>24:14</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=gzUKncnpLlU" target="_blank" rel="noopener" aria-label="29화 유비, 적로마를 얻다 유튜브 모아보기 보기 (29–30화 영상, 24:14)" title="한자로 통(通)하는 삼국지 29화 유비, 적로마를 얻다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="3">
+            <label class="check" aria-label="30화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_30">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">30화</span>
+                <span class="ep-title">유비, 채모에게 쫓기다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 29–30화</span><span>24:14</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=gzUKncnpLlU" target="_blank" rel="noopener" aria-label="30화 유비, 채모에게 쫓기다 유튜브 모아보기 보기 (29–30화 영상, 24:14)" title="한자로 통(通)하는 삼국지 30화 유비, 채모에게 쫓기다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="31화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_31">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">31화</span>
+                <span class="ep-title">유비, 책사를 얻다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 31–33화</span><span>39:19</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=xbP8_El61Xc" target="_blank" rel="noopener" aria-label="31화 유비, 책사를 얻다 유튜브 모아보기 보기 (31–33화 영상, 39:19)" title="한자로 통(通)하는 삼국지 31화 유비, 책사를 얻다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="32화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_32">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">32화</span>
+                <span class="ep-title">유비, 번성을 차지하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 31–33화</span><span>39:19</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=xbP8_El61Xc" target="_blank" rel="noopener" aria-label="32화 유비, 번성을 차지하다 유튜브 모아보기 보기 (31–33화 영상, 39:19)" title="한자로 통(通)하는 삼국지 32화 유비, 번성을 차지하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="33화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_33">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">33화</span>
+                <span class="ep-title">유비, 제갈량을 얻다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 31–33화</span><span>39:19</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=xbP8_El61Xc" target="_blank" rel="noopener" aria-label="33화 유비, 제갈량을 얻다 유튜브 모아보기 보기 (31–33화 영상, 39:19)" title="한자로 통(通)하는 삼국지 33화 유비, 제갈량을 얻다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="34화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_34">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">34화</span>
+                <span class="ep-title">제갈량, 군사를 지휘하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 34–35화</span><span>25:18</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=C3blsychH6c" target="_blank" rel="noopener" aria-label="34화 제갈량, 군사를 지휘하다 유튜브 모아보기 보기 (34–35화 영상, 25:18)" title="한자로 통(通)하는 삼국지 34화 제갈량, 군사를 지휘하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+          <li class="ep" data-page="4">
+            <label class="check" aria-label="35화 완료 표시">
+              <input type="checkbox" data-key="ebs_samguk_35">
+              <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+            </label>
+            <div class="ep-main">
+              <div class="ep-title-row">
+                <span class="ep-num">35화</span>
+                <span class="ep-title">제갈량, 물과 불을 이용하다</span>
+              </div>
+              <span class="ep-meta"><span class="ep-tag moa">모아보기 34–35화</span><span>25:18</span><span class="sep" aria-hidden="true">·</span><span>EBS 키즈</span></span>
+            </div>
+            <a class="watch" href="https://www.youtube.com/watch?v=C3blsychH6c" target="_blank" rel="noopener" aria-label="35화 제갈량, 물과 불을 이용하다 유튜브 모아보기 보기 (34–35화 영상, 25:18)" title="한자로 통(通)하는 삼국지 35화 제갈량, 물과 불을 이용하다｜EBS 키즈 모아보기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span>보기</span>
+            </a>
+          </li>
+    </ol>
+  </section>
+
+  <nav class="pager" aria-label="페이지 이동">
+    <button type="button" class="pager-btn" id="prev-btn" disabled>
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>이전
+    </button>
+    <span class="page-label" id="page-label" aria-live="polite">1 / 5 페이지</span>
+    <button type="button" class="pager-btn" id="next-btn">
+      다음<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+    </button>
+  </nav>
+</div>
+
+<script>
+(function () {
+  var PROGRAMS = {
+    philo: { label: '🧠 어린 철학자', unit: '화', total: 42, listId: 'list-philo', banner: 'prog-philo.jpg' },
+    history: { label: '🏯 초등 스토리 한국사', unit: '강', total: 24, listId: 'list-history', banner: 'prog-history.jpg' },
+    hanja: { label: '🀄 한자왕국', unit: '화', total: 26, listId: 'list-hanja', banner: 'prog-hanja.jpg' },
+    samguk: { label: '📜 한자 삼국지', unit: '화', total: 35, listId: 'list-samguk', banner: 'prog-samguk.jpg' }
+  };
+  var PER_PAGE = 10;
+  var TAB_KEY = 'ebs_program_tab';
+  var lists = {
+    philo: document.getElementById('list-philo'),
+    history: document.getElementById('list-history'),
+    hanja: document.getElementById('list-hanja'),
+    samguk: document.getElementById('list-samguk')
+  };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var prevBtn = document.getElementById('prev-btn');
+  var nextBtn = document.getElementById('next-btn');
+  var boxList = Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"][data-key]'));
+
+  var program = sessionStorage.getItem(TAB_KEY);
+  if (!PROGRAMS[program]) program = 'philo';
+  var pages = { philo: 1, history: 1, hanja: 1, samguk: 1 };
+
+  function paintRow(cb) {
+    var row = cb.closest('.ep');
+    if (row) row.classList.toggle('is-done', cb.checked);
+  }
+
+  function countDone(key) {
+    var done = 0;
+    var boxes = lists[key].querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked) done++;
+    }
+    return done;
+  }
+
+  function updateSummary() {
+    var total = 0;
+    Object.keys(PROGRAMS).forEach(function (key) {
+      var p = PROGRAMS[key];
+      var done = countDone(key);
+      total += done;
+      document.getElementById('count-' + key).textContent = done + ' / ' + p.total + p.unit + ' 완료';
+      var pct = p.total ? Math.round((done / p.total) * 100) : 0;
+      document.getElementById('bar-' + key).style.width = pct + '%';
+    });
+    document.getElementById('total-done').textContent = total;
+  }
+
+  function updateList() {
+    var p = PROGRAMS[program];
+    var totalPages = Math.max(1, Math.ceil(p.total / PER_PAGE));
+    var page = Math.min(pages[program], totalPages);
+    pages[program] = page;
+
+    Object.keys(lists).forEach(function (key) {
+      lists[key].hidden = key !== program;
+    });
+    lists[program].querySelectorAll('.ep').forEach(function (row) {
+      row.hidden = Number(row.dataset.page) !== page;
+    });
+    tabs.forEach(function (tab) {
+      var active = tab.dataset.program === program;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    });
+    document.body.classList.toggle('program-philo', program === 'philo');
+    document.body.classList.toggle('program-history', program === 'history');
+    document.body.classList.toggle('program-hanja', program === 'hanja');
+    document.body.classList.toggle('program-samguk', program === 'samguk');
+
+    document.getElementById('list-title').textContent = p.label;
+    var bannerImg = document.getElementById('prog-banner-img');
+    if (bannerImg && p.banner) {
+      bannerImg.src = p.banner;
+      bannerImg.alt = p.label + ' 메인 이미지';
+    }
+    var start = (page - 1) * PER_PAGE + 1;
+    var end = Math.min(page * PER_PAGE, p.total);
+    document.getElementById('list-range').textContent = start + '–' + end + p.unit + ' / ' + p.total + p.unit;
+    document.getElementById('page-label').textContent = page + ' / ' + totalPages + ' 페이지';
+    prevBtn.disabled = page <= 1;
+    nextBtn.disabled = page >= totalPages;
+  }
+
+  function render() {
+    updateSummary();
+    updateList();
+  }
+
+  function scrollToList() {
+    var el = document.getElementById('list-card');
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 12;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+
+  // 저장된 체크만 읽는다. 페이지를 열 때 값을 새로 쓰지 않는다.
+  boxList.forEach(function (cb) {
+    cb.checked = localStorage.getItem(cb.dataset.key) === '1';
+    paintRow(cb);
+  });
+
+  boxList.forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      if (cb.checked) localStorage.setItem(cb.dataset.key, '1');
+      else localStorage.removeItem(cb.dataset.key);
+      paintRow(cb);
+      updateSummary();
+    });
+  });
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () {
+      program = tab.dataset.program;
+      sessionStorage.setItem(TAB_KEY, program);
+      render();
+    });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var step = e.key === 'ArrowRight' ? 1 : -1;
+      var next = tabs[(index + step + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
+  });
+
+  prevBtn.addEventListener('click', function () {
+    if (pages[program] > 1) {
+      pages[program]--;
+      updateList();
+      scrollToList();
+    }
+  });
+  nextBtn.addEventListener('click', function () {
+    var totalPages = Math.ceil(PROGRAMS[program].total / PER_PAGE);
+    if (pages[program] < totalPages) {
+      pages[program]++;
+      updateList();
+      scrollToList();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
