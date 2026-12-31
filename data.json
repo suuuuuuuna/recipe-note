@@ -9,6 +9,50 @@
   ],
   "recipes": [
     {
+      "id": 23,
+      "video_id": "ig_DhVG0k-yKmL",
+      "url": "https://www.instagram.com/reel/DhVG0k-yKmL/",
+      "title": "에어프라이어 등갈비 폭립",
+      "channel": "bomdong_table (봄동테이블)",
+      "category": "양식·일식",
+      "cook_minutes": 105,
+      "servings": "등갈비 1kg 기준",
+      "ingredients": [
+        "등갈비 1kg",
+        "소금 약간",
+        "올리브오일 약간",
+        "종이 호일",
+        "[소스] 간장 2",
+        "[소스] 케찹 4",
+        "[소스] 발사믹식초 1",
+        "[소스] 다진마늘 1",
+        "[소스] 꿀 2"
+      ],
+      "steps": [
+        "등갈비 1kg에 소금과 올리브오일을 뿌려 주세요.",
+        "종이 호일로 잘 감싸 주세요 (찌듯이 촉촉하게 구워져요).",
+        "에어프라이어(또는 오븐) 180도에서 1시간 30분 구워 주세요.",
+        "간장 2, 케찹 4, 발사믹식초 1, 다진마늘 1, 꿀 2를 섞어 소스를 만들어 주세요.",
+        "소스를 발라 180도에서 10분 굽고, 뒤집어 5분 더 구우면 완성!"
+      ],
+      "tags": [
+        "등갈비폭립",
+        "폭립",
+        "에어프라이어",
+        "등갈비",
+        "연말요리"
+      ],
+      "memo": "꿀팁: 삶지 않고 종이 호일로 감싸 에어프라이어·오븐에 구우면 찌듯이 촉촉하고 색다르게 맛있어요! (등갈비 1kg 기준)",
+      "raw_description": "",
+      "favorite": 0,
+      "cooked_count": 0,
+      "last_cooked_at": null,
+      "is_sample": 0,
+      "created_at": "2026-12-31T13:12:36+09:00",
+      "updated_at": "2026-12-31T13:12:36+09:00",
+      "thumbnail_url": "thumbs/ig_DhVG0k-yKmL.jpg"
+    },
+    {
       "id": 21,
       "video_id": "ig_DaXV8YHBx0l",
       "url": "https://www.instagram.com/reel/DaXV8YHBx0l/",
@@ -876,5 +920,5 @@
       "thumbnail_url": "thumbs/saRwyNHDoNw.jpg"
     }
   ],
-  "count": 21
+  "count": 22
 }
